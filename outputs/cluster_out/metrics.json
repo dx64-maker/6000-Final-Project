@@ -1,0 +1,193 @@
+{
+  "started_utc": "2026-11-29T00:51:22+00:00",
+  "input": "s3a://dsan6000-final/nyc-shelters/intake_log.csv",
+  "out_s3": "s3a://dsan6000-dx64-final/nyc-shelters",
+  "raw_csv_bytes": 4055249999,
+  "split_partitions": 31,
+  "split_rows": 111000,
+  "split_rows_bad_parse": 0,
+  "full_counts": {
+    "contact_type": [
+      [
+        "Initial Intake",
+        111000
+      ]
+    ],
+    "referral_status": [
+      [
+        "Discussed, not confirmed",
+        111000
+      ]
+    ],
+    "housing_eligibility_verified": [
+      [
+        false,
+        111000
+      ]
+    ],
+    "program_type": [
+      [
+        "Emergency Shelter",
+        111000
+      ]
+    ],
+    "household_type": [
+      [
+        "Single adult",
+        77700
+      ],
+      [
+        "Family with children",
+        22200
+      ],
+      [
+        "Young adult",
+        11100
+      ]
+    ],
+    "presenting_reason": [
+      [
+        "Lease nonrenewal",
+        11100
+      ],
+      [
+        "Relationship breakdown",
+        11100
+      ],
+      [
+        "Reduced work hours",
+        11100
+      ],
+      [
+        "Family housing loss",
+        11100
+      ],
+      [
+        "Domestic violence safety concern",
+        11100
+      ],
+      [
+        "Job loss",
+        11100
+      ],
+      [
+        "Recent relocation",
+        11100
+      ],
+      [
+        "Long-term housing instability",
+        11100
+      ],
+      [
+        "Medical-related income interruption",
+        11100
+      ],
+      [
+        "Family conflict",
+        11100
+      ]
+    ]
+  },
+  "fd_max_distinct_per_reason": {
+    "primary_barrier": 1,
+    "potential_referral": 1,
+    "prior_living_situation_reported": 1,
+    "household_type": 1
+  },
+  "dq": {
+    "rows": 111000,
+    "distinct_ids": 111000,
+    "bad_intake_date": 0,
+    "age_out_of_range": 0,
+    "followup_days_mismatch": 0,
+    "word_count_mismatch": 0,
+    "not_synthetic": 0
+  },
+  "parquet_bytes": 23705960,
+  "parquet_files": 10,
+  "parquet_read_partitions": 4,
+  "star_row_counts": {
+    "dim_reason": 10,
+    "dim_date": 271,
+    "fact_intake": 111000,
+    "bridge_need": 444000,
+    "intake_notes": 111000
+  },
+  "cluster": {
+    "executors_incl_driver": 3,
+    "spark_version": "4.3.0",
+    "master": "spark://172.31.39.131:7077",
+    "app_id": "app-20261129005117-0001",
+    "default_parallelism": 4,
+    "distinct_hosts": 3,
+    "hosts": [
+      "172.31.47.156",
+      "172.31.47.238",
+      "ip-172-31-39-131.ec2.internal"
+    ],
+    "executor_memory": "3g"
+  },
+  "timings": [
+    {
+      "step": "size of raw CSV",
+      "seconds": 3.01,
+      "note": ""
+    },
+    {
+      "step": "2. count rows, splittable read",
+      "seconds": 39.54,
+      "note": "31 partitions"
+    },
+    {
+      "step": "2b. rows that failed to parse (null intake_note / bad id)",
+      "seconds": 70.44,
+      "note": ""
+    },
+    {
+      "step": "5a. clean + cache (photo column dropped)",
+      "seconds": 75.52,
+      "note": ""
+    },
+    {
+      "step": "3. full-file outcome counts",
+      "seconds": 6.86,
+      "note": ""
+    },
+    {
+      "step": "4. does presenting_reason determine other fields?",
+      "seconds": 3.84,
+      "note": ""
+    },
+    {
+      "step": "5b. data-quality checks",
+      "seconds": 5.67,
+      "note": ""
+    },
+    {
+      "step": "5c. write Parquet (partitioned by year/month)",
+      "seconds": 10.89,
+      "note": ""
+    },
+    {
+      "step": "6a. aggregation query on raw CSV (splittable read)",
+      "seconds": 70.95,
+      "note": ""
+    },
+    {
+      "step": "6b. same query on Parquet",
+      "seconds": 1.11,
+      "note": ""
+    },
+    {
+      "step": "6c. one month only on Parquet (partition pruning)",
+      "seconds": 0.33,
+      "note": ""
+    },
+    {
+      "step": "7. build + write star schema",
+      "seconds": 18.87,
+      "note": ""
+    }
+  ],
+  "finished_utc": "2026-11-29T00:56:34+00:00"
+}

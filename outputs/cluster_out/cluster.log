@@ -1,0 +1,543 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/home/ubuntu/spark-4.3.0-bin-hadoop3/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /home/ubuntu/.ivy2.5.2/cache
+The jars for the packages stored in: /home/ubuntu/.ivy2.5.2/jars
+org.apache.hadoop#hadoop-aws added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-7bebfd3c-23a9-462d-9fb5-25dc3e5fcbc3;1.0
+	confs: [default]
+	found org.apache.hadoop#hadoop-aws;3.5.0 in central
+	found software.amazon.awssdk#bundle;2.35.4 in central
+	found software.amazon.s3.analyticsaccelerator#analyticsaccelerator-s3;1.3.1 in central
+	found org.wildfly.openssl#wildfly-openssl;2.2.5.Final in central
+:: resolution report :: resolve 448ms :: artifacts dl 25ms
+	:: modules in use:
+	org.apache.hadoop#hadoop-aws;3.5.0 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;2.2.5.Final from central in [default]
+	software.amazon.awssdk#bundle;2.35.4 from central in [default]
+	software.amazon.s3.analyticsaccelerator#analyticsaccelerator-s3;1.3.1 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   4   |   0   |   0   |   0   ||   4   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-7bebfd3c-23a9-462d-9fb5-25dc3e5fcbc3
+	confs: [default]
+	0 artifacts copied, 4 already retrieved (0kB/19ms)
+26/11/29 00:51:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/29 00:51:50 INFO SparkContext: Running Spark version 4.3.0
+26/11/29 00:51:50 INFO SparkContext: OS info Linux, 7.0.0-1017-aws, amd64
+26/11/29 00:51:50 INFO SparkContext: Java version 21.0.13.1+2-1-24.04.1-Ubuntu
+26/11/29 00:51:50 INFO ResourceUtils: ==============================================================
+26/11/29 00:51:50 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/29 00:51:50 INFO ResourceUtils: ==============================================================
+26/11/29 00:51:50 INFO SparkContext: Submitted application: nyc-shelters-cluster-etl
+26/11/29 00:51:50 INFO SecurityManager: Changing view acls to: ubuntu
+26/11/29 00:51:50 INFO SecurityManager: Changing modify acls to: ubuntu
+26/11/29 00:51:50 INFO SecurityManager: Changing view acls groups to: ubuntu
+26/11/29 00:51:50 INFO SecurityManager: Changing modify acls groups to: ubuntu
+26/11/29 00:51:50 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: ubuntu groups with view permissions: EMPTY; users with modify permissions: ubuntu; groups with modify permissions: EMPTY; RPC SSL disabled
+26/11/29 00:51:50 INFO Utils: Successfully started service 'sparkDriver' on port 38721.
+26/11/29 00:51:50 INFO SparkEnv: Registering MapOutputTracker
+26/11/29 00:51:50 INFO SparkEnv: Registering BlockManagerMaster
+26/11/29 00:51:50 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/29 00:51:50 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/29 00:51:50 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/29 00:51:50 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-5e402cd3-9444-4123-9def-dca65848585e
+26/11/29 00:51:50 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/29 00:51:51 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/11/29 00:51:51 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/11/29 00:51:51 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/11/29 00:51:51 INFO SparkContext: Added JAR file:///home/ubuntu/.ivy2.5.2/jars/org.apache.hadoop_hadoop-aws-3.5.0.jar at spark://ip-172-31-39-131.ec2.internal:38721/jars/org.apache.hadoop_hadoop-aws-3.5.0.jar with timestamp 1795913510155
+26/11/29 00:51:51 INFO SparkContext: Added JAR file:///home/ubuntu/.ivy2.5.2/jars/software.amazon.awssdk_bundle-2.35.4.jar at spark://ip-172-31-39-131.ec2.internal:38721/jars/software.amazon.awssdk_bundle-2.35.4.jar with timestamp 1795913510155
+26/11/29 00:51:51 INFO SparkContext: Added JAR file:///home/ubuntu/.ivy2.5.2/jars/software.amazon.s3.analyticsaccelerator_analyticsaccelerator-s3-1.3.1.jar at spark://ip-172-31-39-131.ec2.internal:38721/jars/software.amazon.s3.analyticsaccelerator_analyticsaccelerator-s3-1.3.1.jar with timestamp 1795913510155
+26/11/29 00:51:51 INFO SparkContext: Added JAR file:///home/ubuntu/.ivy2.5.2/jars/org.wildfly.openssl_wildfly-openssl-2.2.5.Final.jar at spark://ip-172-31-39-131.ec2.internal:38721/jars/org.wildfly.openssl_wildfly-openssl-2.2.5.Final.jar with timestamp 1795913510155
+26/11/29 00:51:51 INFO SparkContext: Added file file:///home/ubuntu/.ivy2.5.2/jars/org.apache.hadoop_hadoop-aws-3.5.0.jar at spark://ip-172-31-39-131.ec2.internal:38721/files/org.apache.hadoop_hadoop-aws-3.5.0.jar with timestamp 1795913510155
+26/11/29 00:51:51 INFO Utils: Copying /home/ubuntu/.ivy2.5.2/jars/org.apache.hadoop_hadoop-aws-3.5.0.jar to /tmp/spark-a04f6966-4bec-4ac4-b3ba-303a366bffaf/userFiles-c52e1cc4-b3d2-42c0-ba18-b587148b65b1/org.apache.hadoop_hadoop-aws-3.5.0.jar
+26/11/29 00:51:51 INFO SparkContext: Added file file:///home/ubuntu/.ivy2.5.2/jars/software.amazon.awssdk_bundle-2.35.4.jar at spark://ip-172-31-39-131.ec2.internal:38721/files/software.amazon.awssdk_bundle-2.35.4.jar with timestamp 1795913510155
+26/11/29 00:51:51 INFO Utils: Copying /home/ubuntu/.ivy2.5.2/jars/software.amazon.awssdk_bundle-2.35.4.jar to /tmp/spark-a04f6966-4bec-4ac4-b3ba-303a366bffaf/userFiles-c52e1cc4-b3d2-42c0-ba18-b587148b65b1/software.amazon.awssdk_bundle-2.35.4.jar
+26/11/29 00:51:52 INFO SparkContext: Added file file:///home/ubuntu/.ivy2.5.2/jars/software.amazon.s3.analyticsaccelerator_analyticsaccelerator-s3-1.3.1.jar at spark://ip-172-31-39-131.ec2.internal:38721/files/software.amazon.s3.analyticsaccelerator_analyticsaccelerator-s3-1.3.1.jar with timestamp 1795913510155
+26/11/29 00:51:52 INFO Utils: Copying /home/ubuntu/.ivy2.5.2/jars/software.amazon.s3.analyticsaccelerator_analyticsaccelerator-s3-1.3.1.jar to /tmp/spark-a04f6966-4bec-4ac4-b3ba-303a366bffaf/userFiles-c52e1cc4-b3d2-42c0-ba18-b587148b65b1/software.amazon.s3.analyticsaccelerator_analyticsaccelerator-s3-1.3.1.jar
+26/11/29 00:51:52 INFO SparkContext: Added file file:///home/ubuntu/.ivy2.5.2/jars/org.wildfly.openssl_wildfly-openssl-2.2.5.Final.jar at spark://ip-172-31-39-131.ec2.internal:38721/files/org.wildfly.openssl_wildfly-openssl-2.2.5.Final.jar with timestamp 1795913510155
+26/11/29 00:51:52 INFO Utils: Copying /home/ubuntu/.ivy2.5.2/jars/org.wildfly.openssl_wildfly-openssl-2.2.5.Final.jar to /tmp/spark-a04f6966-4bec-4ac4-b3ba-303a366bffaf/userFiles-c52e1cc4-b3d2-42c0-ba18-b587148b65b1/org.wildfly.openssl_wildfly-openssl-2.2.5.Final.jar
+26/11/29 00:51:52 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memory -> name: memory, amount: 3072, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/11/29 00:51:52 INFO ResourceProfile: Limiting resource is cpu
+26/11/29 00:51:52 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/29 00:51:52 INFO SecurityManager: Changing view acls to: ubuntu
+26/11/29 00:51:52 INFO SecurityManager: Changing modify acls to: ubuntu
+26/11/29 00:51:52 INFO SecurityManager: Changing view acls groups to: ubuntu
+26/11/29 00:51:52 INFO SecurityManager: Changing modify acls groups to: ubuntu
+26/11/29 00:51:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: ubuntu groups with view permissions: EMPTY; users with modify permissions: ubuntu; groups with modify permissions: EMPTY; RPC SSL disabled
+26/11/29 00:51:52 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/11/29 00:51:52 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://172.31.39.131:7077...
+26/11/29 00:51:53 INFO TransportClientFactory: Successfully created connection to /172.31.39.131:7077 after 35 ms (0 ms spent in bootstraps)
+26/11/29 00:51:53 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261129005153-0002
+26/11/29 00:51:53 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45905.
+26/11/29 00:51:53 INFO NettyBlockTransferService: Server created on ip-172-31-39-131.ec2.internal:45905
+26/11/29 00:51:53 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/29 00:51:53 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, ip-172-31-39-131.ec2.internal, 45905, None)
+26/11/29 00:51:53 INFO BlockManagerMasterEndpoint: Registering block manager ip-172-31-39-131.ec2.internal:45905 with 1048.8 MiB RAM, BlockManagerId(driver, ip-172-31-39-131.ec2.internal, 45905, None)
+26/11/29 00:51:53 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, ip-172-31-39-131.ec2.internal, 45905, None)
+26/11/29 00:51:53 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, ip-172-31-39-131.ec2.internal, 45905, None)
+26/11/29 00:51:53 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[timer] size of raw CSV: 2.34s 
+26/11/29 00:52:19 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:52:34 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:52:49 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:53:04 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:53:19 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:53:34 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:53:49 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:54:04 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:54:19 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:54:34 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:54:49 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:55:04 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:55:19[timer] 6a. aggregation query on raw CSV (splittable read): 70.95s 
+[timer] 6b. same query on Parquet: 1.11s 
+[timer] 6c. one month only on Parquet (partition pruning): 0.33s 
+[timer] 7. build + write star schema: 18.87s 
+
+# Spark cluster run: summary
+
+- Started 2026-11-29T00:51:22+00:00, finished 2026-11-29T00:56:34+00:00 (UTC)
+- Spark 4.3.0, master `spark://172.31.39.131:7077`, app `app-20261129005117-0001`
+- Executors incl. driver: 3 on 3 hosts ['172.31.47.156', '172.31.47.238', 'ip-172-31-39-131.ec2.internal']; total cores (default parallelism): 4
+- Raw CSV: 3.78 GiB; Parquet (no photos): 22.6 MiB in 10 files
+- Rows: multiLine read = skipped (- partition), splittable read = 111000 (31 partitions), parse failures = 0
+
+## Timings
+
+| Step | Seconds | Note |
+|---|---|---|
+| size of raw CSV | 3.01 |  |
+| 2. count rows, splittable read | 39.54 | 31 part26/11/29 00:56:34 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/11/29 00:56:55 ERROR TransportRequestHandler: Error sending result StreamResponse[streamId=/jars/software.amazon.awssdk_bundle-2.35.4.jar,byteCount=686119507,body=FileSegmentManagedBuffer[file=/home/ubuntu/.ivy2.5.2/jars/software.amazon.awssdk_bundle-2.35.4.jar,offset=0,length=686119507]] to /172.31.47.238:39670; closing connection
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-104): Connection reset by peer
+26/11/29 00:56:55 ERROR TaskSchedulerImpl: Lost executor 0 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:56:55 ERROR TransportRequestHandler: Error sending result StreamResponse[streamId=/jars/software.amazon.awssdk_bundle-2.35.4.jar,byteCount=686119507,body=FileSegmentManagedBuffer[file=/home/ubuntu/.ivy2.5.2/jars/software.amazon.awssdk_bundle-2.35.4.jar,offset=0,length=686119507]] to /172.31.47.156:51346; closing connection
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-104): Connection reset by peer
+26/11/29 00:56:55 ERROR TaskSchedulerImpl: Lost executor 1 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:57:11 ERROR TaskSchedulerImpl: Lost executor 2 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:57:11 ERROR TaskSchedulerImpl: Lost executor 3 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:57:27 ERROR TaskSchedulerImpl: Lost executor 4 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:57:27 ERROR TaskSchedulerImpl: Lost executor 5 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:57:43 ERROR TaskSchedulerImpl: Lost executor 6 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:57:43 ERROR TaskSchedulerImpl: Lost executor 7 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:57:58 ERROR TaskSchedulerImpl: Lost executor 8 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:57:59 ERROR TaskSchedulerImpl: Lost executor 9 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:58:14 ERROR TaskSchedulerImpl: Lost executor 10 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:58:15 ERROR TaskSchedulerImpl: Lost executor 11 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:58:30 ERROR TaskSchedulerImpl: Lost executor 12 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:58:30 ERROR TaskSchedulerImpl: Lost executor 13 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:58:46 ERROR TaskSchedulerImpl: Lost executor 14 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:58:46 ERROR TaskSchedulerImpl: Lost executor 15 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:59:02 ERROR TaskSchedulerImpl: Lost executor 16 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:59:02 ERROR TaskSchedulerImpl: Lost executor 17 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:59:17 ERROR TaskSchedulerImpl: Lost executor 18 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:59:18 ERROR TaskSchedulerImpl: Lost executor 19 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:59:33 ERROR TaskSchedulerImpl: Lost executor 20 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:59:34 ERROR TaskSchedulerImpl: Lost executor 21 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 00:59:49 ERROR TaskSchedulerImpl: Lost executor 22 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 00:59:50 ERROR TaskSchedulerImpl: Lost executor 23 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:00:05 ERROR TaskSchedulerImpl: Lost executor 24 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:00:06 ERROR TaskSchedulerImpl: Lost executor 25 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:00:21 ERROR TaskSchedulerImpl: Lost executor 26 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:00:22 ERROR TaskSchedulerImpl: Lost executor 27 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:00:38 ERROR TaskSchedulerImpl: Lost executor 29 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:00:38 ERROR TaskSchedulerImpl: Lost executor 28 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:00:53 ERROR TaskSchedulerImpl: Lost executor 30 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:00:53 ERROR TaskSchedulerImpl: Lost executor 31 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:01:09 ERROR TaskSchedulerImpl: Lost executor 32 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:01:10 ERROR TaskSchedulerImpl: Lost executor 33 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:01:25 ERROR TaskSchedulerImpl: Lost executor 34 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:01:26 ERROR TaskSchedulerImpl: Lost executor 35 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:01:41 ERROR TaskSchedulerImpl: Lost executor 36 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:01:41 ERROR TaskSchedulerImpl: Lost executor 37 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:01:57 ERROR TaskSchedulerImpl: Lost executor 38 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:01:57 ERROR TaskSchedulerImpl: Lost executor 39 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:02:13 ERROR TaskSchedulerImpl: Lost executor 40 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:02:13 ERROR TaskSchedulerImpl: Lost executor 41 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:02:29 ERROR TaskSchedulerImpl: Lost executor 42 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:02:29 ERROR TaskSchedulerImpl: Lost executor 43 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:02:45 ERROR TaskSchedulerImpl: Lost executor 44 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:02:46 ERROR TaskSchedulerImpl: Lost executor 45 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:03:00 ERROR TaskSchedulerImpl: Lost executor 46 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:03:02 ERROR TaskSchedulerImpl: Lost executor 47 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:03:16 ERROR TaskSchedulerImpl: Lost executor 48 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:03:18 ERROR TaskSchedulerImpl: Lost executor 49 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:03:32 ERROR TaskSchedulerImpl: Lost executor 50 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:03:33 ERROR TaskSchedulerImpl: Lost executor 51 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:03:48 ERROR TaskSchedulerImpl: Lost executor 52 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:03:49 ERROR TaskSchedulerImpl: Lost executor 53 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:04:04 ERROR TaskSchedulerImpl: Lost executor 54 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:04:05 ERROR TaskSchedulerImpl: Lost executor 55 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:04:19 ERROR TaskSchedulerImpl: Lost executor 56 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:04:21 ERROR TaskSchedulerImpl: Lost executor 57 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:04:35 ERROR TaskSchedulerImpl: Lost executor 58 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:04:37 ERROR TaskSchedulerImpl: Lost executor 59 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:04:51 ERROR TaskSchedulerImpl: Lost executor 60 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:04:52 ERROR TaskSchedulerImpl: Lost executor 61 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:05:07 ERROR TaskSchedulerImpl: Lost executor 62 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:05:08 ERROR TaskSchedulerImpl: Lost executor 63 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:05:23 ERROR TaskSchedulerImpl: Lost executor 64 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:05:24 ERROR TaskSchedulerImpl: Lost executor 65 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:05:38 ERROR TaskSchedulerImpl: Lost executor 66 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:05:40 ERROR TaskSchedulerImpl: Lost executor 67 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:05:54 ERROR TaskSchedulerImpl: Lost executor 68 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:05:56 ERROR TaskSchedulerImpl: Lost executor 69 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:06:10 ERROR TaskSchedulerImpl: Lost executor 70 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:06:11 ERROR TaskSchedulerImpl: Lost executor 71 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:06:26 ERROR TaskSchedulerImpl: Lost executor 72 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:06:27 ERROR TaskSchedulerImpl: Lost executor 73 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:06:42 ERROR TaskSchedulerImpl: Lost executor 74 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:06:43 ERROR TaskSchedulerImpl: Lost executor 75 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:06:58 ERROR TaskSchedulerImpl: Lost executor 76 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:06:59 ERROR TaskSchedulerImpl: Lost executor 77 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:07:14 ERROR TaskSchedulerImpl: Lost executor 78 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:07:15 ERROR TaskSchedulerImpl: Lost executor 79 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:07:30 ERROR TaskSchedulerImpl: Lost executor 80 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:07:31 ERROR TaskSchedulerImpl: Lost executor 81 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:07:46 ERROR TaskSchedulerImpl: Lost executor 82 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:07:47 ERROR TaskSchedulerImpl: Lost executor 83 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:08:02 ERROR TaskSchedulerImpl: Lost executor 84 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:08:03 ERROR TaskSchedulerImpl: Lost executor 85 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:08:18 ERROR TaskSchedulerImpl: Lost executor 86 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:08:19 ERROR TaskSchedulerImpl: Lost executor 87 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:08:33 ERROR TaskSchedulerImpl: Lost executor 88 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:08:34 ERROR TaskSchedulerImpl: Lost executor 89 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:08:49 ERROR TaskSchedulerImpl: Lost executor 90 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:08:50 ERROR TaskSchedulerImpl: Lost executor 91 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:09:05 ERROR TaskSchedulerImpl: Lost executor 92 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:09:06 ERROR TaskSchedulerImpl: Lost executor 93 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:09:21 ERROR TaskSchedulerImpl: Lost executor 94 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:09:22 ERROR TaskSchedulerImpl: Lost executor 95 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:09:36 ERROR TaskSchedulerImpl: Lost executor 96 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:09:38 ERROR TaskSchedulerImpl: Lost executor 97 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:09:52 ERROR TaskSchedulerImpl: Lost executor 98 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:09:54 ERROR TaskSchedulerImpl: Lost executor 99 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:10:08 ERROR TaskSchedulerImpl: Lost executor 100 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:10:09 ERROR TaskSchedulerImpl: Lost executor 101 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:10:24 ERROR TaskSchedulerImpl: Lost executor 102 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:10:25 ERROR TaskSchedulerImpl: Lost executor 103 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:10:40 ERROR TaskSchedulerImpl: Lost executor 104 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:10:41 ERROR TaskSchedulerImpl: Lost executor 105 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:10:56 ERROR TaskSchedulerImpl: Lost executor 106 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:10:57 ERROR TaskSchedulerImpl: Lost executor 107 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:11:12 ERROR TaskSchedulerImpl: Lost executor 108 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:11:13 ERROR TaskSchedulerImpl: Lost executor 109 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:11:27 ERROR TaskSchedulerImpl: Lost executor 110 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:11:29 ERROR TaskSchedulerImpl: Lost executor 111 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:11:43 ERROR TaskSchedulerImpl: Lost executor 112 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:11:45 ERROR TaskSchedulerImpl: Lost executor 113 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:11:59 ERROR TaskSchedulerImpl: Lost executor 114 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:12:01 ERROR TaskSchedulerImpl: Lost executor 115 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:12:15 ERROR TaskSchedulerImpl: Lost executor 116 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:12:16 ERROR TaskSchedulerImpl: Lost executor 117 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:12:31 ERROR TaskSchedulerImpl: Lost executor 118 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:12:32 ERROR TaskSchedulerImpl: Lost executor 119 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:12:47 ERROR TaskSchedulerImpl: Lost executor 120 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:12:48 ERROR TaskSchedulerImpl: Lost executor 121 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:13:03 ERROR TaskSchedulerImpl: Lost executor 122 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:13:04 ERROR TaskSchedulerImpl: Lost executor 123 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:13:20 ERROR TaskSchedulerImpl: Lost executor 124 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:13:20 ERROR TaskSchedulerImpl: Lost executor 125 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:13:35 ERROR TaskSchedulerImpl: Lost executor 126 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:13:36 ERROR TaskSchedulerImpl: Lost executor 127 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:13:51 ERROR TaskSchedulerImpl: Lost executor 128 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:13:52 ERROR TaskSchedulerImpl: Lost executor 129 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:14:07 ERROR TaskSchedulerImpl: Lost executor 130 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:14:08 ERROR TaskSchedulerImpl: Lost executor 131 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:14:23 ERROR TaskSchedulerImpl: Lost executor 132 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:14:24 ERROR TaskSchedulerImpl: Lost executor 133 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:14:39 ERROR TaskSchedulerImpl: Lost executor 135 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:14:39 ERROR TaskSchedulerImpl: Lost executor 134 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:14:55 ERROR TaskSchedulerImpl: Lost executor 136 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:14:55 ERROR TaskSchedulerImpl: Lost executor 137 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:15:11 ERROR TaskSchedulerImpl: Lost executor 138 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:15:11 ERROR TaskSchedulerImpl: Lost executor 139 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:15:27 ERROR TaskSchedulerImpl: Lost executor 140 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:15:27 ERROR TaskSchedulerImpl: Lost executor 141 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:15:43 ERROR TaskSchedulerImpl: Lost executor 142 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:15:43 ERROR TaskSchedulerImpl: Lost executor 143 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:15:59 ERROR TaskSchedulerImpl: Lost executor 144 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:15:59 ERROR TaskSchedulerImpl: Lost executor 145 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:16:15 ERROR TaskSchedulerImpl: Lost executor 146 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:16:15 ERROR TaskSchedulerImpl: Lost executor 147 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:16:31 ERROR TaskSchedulerImpl: Lost executor 148 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:16:31 ERROR TaskSchedulerImpl: Lost executor 149 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:16:47 ERROR TaskSchedulerImpl: Lost executor 150 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:16:47 ERROR TaskSchedulerImpl: Lost executor 151 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:17:03 ERROR TaskSchedulerImpl: Lost executor 152 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:17:03 ERROR TaskSchedulerImpl: Lost executor 153 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:17:19 ERROR TaskSchedulerImpl: Lost executor 154 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:17:19 ERROR TaskSchedulerImpl: Lost executor 155 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:17:35 ERROR TaskSchedulerImpl: Lost executor 156 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:17:35 ERROR TaskSchedulerImpl: Lost executor 157 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:17:51 ERROR TaskSchedulerImpl: Lost executor 158 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:17:51 ERROR TaskSchedulerImpl: Lost executor 159 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:18:06 ERROR TaskSchedulerImpl: Lost executor 160 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:18:07 ERROR TaskSchedulerImpl: Lost executor 161 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:18:22 ERROR TaskSchedulerImpl: Lost executor 162 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:18:23 ERROR TaskSchedulerImpl: Lost executor 163 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:18:38 ERROR TaskSchedulerImpl: Lost executor 164 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:18:39 ERROR TaskSchedulerImpl: Lost executor 165 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:18:54 ERROR TaskSchedulerImpl: Lost executor 166 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:18:55 ERROR TaskSchedulerImpl: Lost executor 167 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:19:10 ERROR TaskSchedulerImpl: Lost executor 168 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:19:11 ERROR TaskSchedulerImpl: Lost executor 169 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:19:26 ERROR TaskSchedulerImpl: Lost executor 170 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:19:27 ERROR TaskSchedulerImpl: Lost executor 171 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:19:42 ERROR TaskSchedulerImpl: Lost executor 172 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:19:42 ERROR TaskSchedulerImpl: Lost executor 173 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:19:57 ERROR TaskSchedulerImpl: Lost executor 174 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:19:58 ERROR TaskSchedulerImpl: Lost executor 175 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:20:13 ERROR TaskSchedulerImpl: Lost executor 176 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:20:14 ERROR TaskSchedulerImpl: Lost executor 177 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:20:29 ERROR TaskSchedulerImpl: Lost executor 178 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:20:30 ERROR TaskSchedulerImpl: Lost executor 179 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:20:45 ERROR TaskSchedulerImpl: Lost executor 180 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:20:46 ERROR TaskSchedulerImpl: Lost executor 181 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:21:01 ERROR TaskSchedulerImpl: Lost executor 182 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:21:02 ERROR TaskSchedulerImpl: Lost executor 183 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:21:17 ERROR TaskSchedulerImpl: Lost executor 184 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:21:17 ERROR TaskSchedulerImpl: Lost executor 185 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:21:32 ERROR TaskSchedulerImpl: Lost executor 186 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:21:33 ERROR TaskSchedulerImpl: Lost executor 187 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:21:48 ERROR TaskSchedulerImpl: Lost executor 188 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:21:49 ERROR TaskSchedulerImpl: Lost executor 189 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:22:04 ERROR TaskSchedulerImpl: Lost executor 190 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:22:05 ERROR TaskSchedulerImpl: Lost executor 191 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:22:21 ERROR TaskSchedulerImpl: Lost executor 192 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:22:21 ERROR TaskSchedulerImpl: Lost executor 193 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:22:37 ERROR TaskSchedulerImpl: Lost executor 195 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:22:37 ERROR TaskSchedulerImpl: Lost executor 194 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:22:53 ERROR TaskSchedulerImpl: Lost executor 196 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:22:53 ERROR TaskSchedulerImpl: Lost executor 197 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:23:09 ERROR TaskSchedulerImpl: Lost executor 199 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:23:09 ERROR TaskSchedulerImpl: Lost executor 198 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:23:25 ERROR TaskSchedulerImpl: Lost executor 201 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:23:25 ERROR TaskSchedulerImpl: Lost executor 200 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:23:40 ERROR TaskSchedulerImpl: Lost executor 202 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:23:41 ERROR TaskSchedulerImpl: Lost executor 203 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:23:56 ERROR TaskSchedulerImpl: Lost executor 204 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:23:58 ERROR TaskSchedulerImpl: Lost executor 205 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:24:12 ERROR TaskSchedulerImpl: Lost executor 206 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:24:14 ERROR TaskSchedulerImpl: Lost executor 207 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:24:28 ERROR TaskSchedulerImpl: Lost executor 208 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:24:30 ERROR TaskSchedulerImpl: Lost executor 209 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:24:44 ERROR TaskSchedulerImpl: Lost executor 210 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:24:46 ERROR TaskSchedulerImpl: Lost executor 211 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:24:59 ERROR TaskSchedulerImpl: Lost executor 212 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:25:02 ERROR TaskSchedulerImpl: Lost executor 213 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:25:15 ERROR TaskSchedulerImpl: Lost executor 214 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:25:17 ERROR TaskSchedulerImpl: Lost executor 215 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:25:31 ERROR TaskSchedulerImpl: Lost executor 216 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:25:33 ERROR TaskSchedulerImpl: Lost executor 217 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:25:47 ERROR TaskSchedulerImpl: Lost executor 218 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:25:49 ERROR TaskSchedulerImpl: Lost executor 219 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:26:02 ERROR TaskSchedulerImpl: Lost executor 220 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:26:04 ERROR TaskSchedulerImpl: Lost executor 221 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:26:18 ERROR TaskSchedulerImpl: Lost executor 222 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:26:20 ERROR TaskSchedulerImpl: Lost executor 223 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:26:33 ERROR TaskSchedulerImpl: Lost executor 224 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:26:35 ERROR TaskSchedulerImpl: Lost executor 225 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:26:49 ERROR TaskSchedulerImpl: Lost executor 226 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:26:51 ERROR TaskSchedulerImpl: Lost executor 227 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:27:05 ERROR TaskSchedulerImpl: Lost executor 228 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:27:06 ERROR TaskSchedulerImpl: Lost executor 229 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:27:20 ERROR TaskSchedulerImpl: Lost executor 230 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:27:22 ERROR TaskSchedulerImpl: Lost executor 231 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:27:36 ERROR TaskSchedulerImpl: Lost executor 232 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:27:37 ERROR TaskSchedulerImpl: Lost executor 233 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:27:52 ERROR TaskSchedulerImpl: Lost executor 234 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:27:53 ERROR TaskSchedulerImpl: Lost executor 235 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:28:08 ERROR TaskSchedulerImpl: Lost executor 236 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:28:08 ERROR TaskSchedulerImpl: Lost executor 237 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:28:24 ERROR TaskSchedulerImpl: Lost executor 238 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:28:24 ERROR TaskSchedulerImpl: Lost executor 239 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:28:39 ERROR TaskSchedulerImpl: Lost executor 240 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:28:40 ERROR TaskSchedulerImpl: Lost executor 241 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:28:55 ERROR TaskSchedulerImpl: Lost executor 242 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:28:55 ERROR TaskSchedulerImpl: Lost executor 243 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:29:11 ERROR TaskSchedulerImpl: Lost executor 245 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:29:11 ERROR TaskSchedulerImpl: Lost executor 244 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:29:27 ERROR TaskSchedulerImpl: Lost executor 246 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:29:27 ERROR TaskSchedulerImpl: Lost executor 247 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:29:42 ERROR TaskSchedulerImpl: Lost executor 248 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:29:43 ERROR TaskSchedulerImpl: Lost executor 249 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:29:58 ERROR TaskSchedulerImpl: Lost executor 250 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:29:59 ERROR TaskSchedulerImpl: Lost executor 251 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:30:14 ERROR TaskSchedulerImpl: Lost executor 252 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:30:15 ERROR TaskSchedulerImpl: Lost executor 253 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:30:29 ERROR TaskSchedulerImpl: Lost executor 254 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:30:31 ERROR TaskSchedulerImpl: Lost executor 255 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:30:44 ERROR TaskSchedulerImpl: Lost executor 256 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:30:46 ERROR TaskSchedulerImpl: Lost executor 257 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:31:01 ERROR TaskSchedulerImpl: Lost executor 258 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:31:02 ERROR TaskSchedulerImpl: Lost executor 259 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:31:16 ERROR TaskSchedulerImpl: Lost executor 260 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:31:18 ERROR TaskSchedulerImpl: Lost executor 261 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:31:32 ERROR TaskSchedulerImpl: Lost executor 262 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:31:33 ERROR TaskSchedulerImpl: Lost executor 263 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:31:47 ERROR TaskSchedulerImpl: Lost executor 264 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:31:49 ERROR TaskSchedulerImpl: Lost executor 265 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:32:03 ERROR TaskSchedulerImpl: Lost executor 266 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:32:05 ERROR TaskSchedulerImpl: Lost executor 267 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:32:18 ERROR TaskSchedulerImpl: Lost executor 268 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:32:21 ERROR TaskSchedulerImpl: Lost executor 269 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:32:34 ERROR TaskSchedulerImpl: Lost executor 270 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:32:36 ERROR TaskSchedulerImpl: Lost executor 271 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:32:49 ERROR TaskSchedulerImpl: Lost executor 272 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:32:52 ERROR TaskSchedulerImpl: Lost executor 273 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:33:05 ERROR TaskSchedulerImpl: Lost executor 274 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:33:08 ERROR TaskSchedulerImpl: Lost executor 275 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:33:20 ERROR TaskSchedulerImpl: Lost executor 276 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:33:24 ERROR TaskSchedulerImpl: Lost executor 277 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:33:36 ERROR TaskSchedulerImpl: Lost executor 278 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:33:39 ERROR TaskSchedulerImpl: Lost executor 279 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:33:51 ERROR TaskSchedulerImpl: Lost executor 280 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:33:55 ERROR TaskSchedulerImpl: Lost executor 281 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:34:07 ERROR TaskSchedulerImpl: Lost executor 282 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:34:10 ERROR TaskSchedulerImpl: Lost executor 283 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:34:22 ERROR TaskSchedulerImpl: Lost executor 284 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:34:26 ERROR TaskSchedulerImpl: Lost executor 285 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:34:38 ERROR TaskSchedulerImpl: Lost executor 286 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:34:42 ERROR TaskSchedulerImpl: Lost executor 287 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:34:53 ERROR TaskSchedulerImpl: Lost executor 288 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:34:58 ERROR TaskSchedulerImpl: Lost executor 289 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:35:09 ERROR TaskSchedulerImpl: Lost executor 290 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:35:14 ERROR TaskSchedulerImpl: Lost executor 291 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:35:24 ERROR TaskSchedulerImpl: Lost executor 292 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:35:29 ERROR TaskSchedulerImpl: Lost executor 293 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:35:40 ERROR TaskSchedulerImpl: Lost executor 294 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:35:45 ERROR TaskSchedulerImpl: Lost executor 295 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:35:55 ERROR TaskSchedulerImpl: Lost executor 296 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:36:01 ERROR TaskSchedulerImpl: Lost executor 297 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:36:11 ERROR TaskSchedulerImpl: Lost executor 298 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:36:17 ERROR TaskSchedulerImpl: Lost executor 299 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:36:26 ERROR TaskSchedulerImpl: Lost executor 300 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:36:33 ERROR TaskSchedulerImpl: Lost executor 301 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:36:41 ERROR TaskSchedulerImpl: Lost executor 302 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:36:48 ERROR TaskSchedulerImpl: Lost executor 303 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:36:57 ERROR TaskSchedulerImpl: Lost executor 304 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:37:04 ERROR TaskSchedulerImpl: Lost executor 305 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:37:12 ERROR TaskSchedulerImpl: Lost executor 306 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:37:20 ERROR TaskSchedulerImpl: Lost executor 307 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:37:27 ERROR TaskSchedulerImpl: Lost executor 308 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:37:36 ERROR TaskSchedulerImpl: Lost executor 309 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:37:43 ERROR TaskSchedulerImpl: Lost executor 310 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:37:52 ERROR TaskSchedulerImpl: Lost executor 311 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:37:59 ERROR TaskSchedulerImpl: Lost executor 312 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:38:07 ERROR TaskSchedulerImpl: Lost executor 313 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:38:14 ERROR TaskSchedulerImpl: Lost executor 314 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:38:23 ERROR TaskSchedulerImpl: Lost executor 315 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:38:30 ERROR TaskSchedulerImpl: Lost executor 316 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:38:39 ERROR TaskSchedulerImpl: Lost executor 317 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:38:45 ERROR TaskSchedulerImpl: Lost executor 318 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:38:54 ERROR TaskSchedulerImpl: Lost executor 319 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:39:01 ERROR TaskSchedulerImpl: Lost executor 320 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:39:10 ERROR TaskSchedulerImpl: Lost executor 321 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:39:17 ERROR TaskSchedulerImpl: Lost executor 322 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:39:26 ERROR TaskSchedulerImpl: Lost executor 323 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:39:32 ERROR TaskSchedulerImpl: Lost executor 324 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:39:42 ERROR TaskSchedulerImpl: Lost executor 325 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:39:47 ERROR TaskSchedulerImpl: Lost executor 326 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:39:57 ERROR TaskSchedulerImpl: Lost executor 327 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:40:03 ERROR TaskSchedulerImpl: Lost executor 328 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:40:12 ERROR TaskSchedulerImpl: Lost executor 329 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:40:18 ERROR TaskSchedulerImpl: Lost executor 330 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:40:28 ERROR TaskSchedulerImpl: Lost executor 331 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:40:34 ERROR TaskSchedulerImpl: Lost executor 332 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:40:43 ERROR TaskSchedulerImpl: Lost executor 333 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:40:49 ERROR TaskSchedulerImpl: Lost executor 334 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:40:59 ERROR TaskSchedulerImpl: Lost executor 335 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:41:04 ERROR TaskSchedulerImpl: Lost executor 336 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:41:14 ERROR TaskSchedulerImpl: Lost executor 337 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:41:20 ERROR TaskSchedulerImpl: Lost executor 338 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:41:29 ERROR TaskSchedulerImpl: Lost executor 339 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:41:35 ERROR TaskSchedulerImpl: Lost executor 340 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:41:45 ERROR TaskSchedulerImpl: Lost executor 341 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:41:51 ERROR TaskSchedulerImpl: Lost executor 342 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:42:00 ERROR TaskSchedulerImpl: Lost executor 343 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:42:06 ERROR TaskSchedulerImpl: Lost executor 344 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:42:16 ERROR TaskSchedulerImpl: Lost executor 345 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:42:22 ERROR TaskSchedulerImpl: Lost executor 346 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:42:31 ERROR TaskSchedulerImpl: Lost executor 347 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:42:37 ERROR TaskSchedulerImpl: Lost executor 348 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:42:46 ERROR TaskSchedulerImpl: Lost executor 349 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:42:52 ERROR TaskSchedulerImpl: Lost executor 350 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:43:02 ERROR TaskSchedulerImpl: Lost executor 351 on 172.31.47.156: Unable to create executor due to No space left on device
+26/11/29 01:43:08 ERROR TaskSchedulerImpl: Lost executor 352 on 172.31.47.238: Unable to create executor due to No space left on device
+26/11/29 01:43:16 ERROR StandaloneSchedulerBackend: Application has been killed. Reason: Master removed our application: KILLED
+26/11/29 01:43:16 ERROR Utils: Uncaught exception in thread stop-spark-context
+org.apache.spark.SparkException: Exception thrown in awaitResult: 
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:70)
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:44)
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:359)
+	at org.apache.spark.rpc.RpcTimeout.awaitResult(RpcTimeout.scala:75)
+	at org.apache.spark.deploy.client.StandaloneAppClient.stop(StandaloneAppClient.scala:298)
+	at org.apache.spark.scheduler.cluster.StandaloneSchedulerBackend.org$apache$spark$scheduler$cluster$StandaloneSchedulerBackend$$stop(StandaloneSchedulerBackend.scala:289)
+	at org.apache.spark.scheduler.cluster.StandaloneSchedulerBackend.stop(StandaloneSchedulerBackend.scala:143)
+	at org.apache.spark.scheduler.SchedulerBackend.stop(SchedulerBackend.scala:34)
+	at org.apache.spark.scheduler.SchedulerBackend.stop$(SchedulerBackend.scala:34)
+	at org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend.stop(CoarseGrainedSchedulerBackend.scala:56)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.$anonfun$stop$2(TaskSchedulerImpl.scala:1024)
+	at org.apache.spark.util.Utils$.tryLogNonFatalError(Utils.scala:1314)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.stop(TaskSchedulerImpl.scala:1024)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$stop$4(DAGScheduler.scala:4749)
+	at org.apache.spark.util.Utils$.tryLogNonFatalError(Utils.scala:1314)
+	at org.apache.spark.scheduler.DAGScheduler.stop(DAGScheduler.scala:4749)
+	at org.apache.spark.SparkContext.$anonfun$stop$12(SparkContext.scala:2360)
+	at org.apache.spark.util.Utils$.tryLogNonFatalError(Utils.scala:1314)
+	at org.apache.spark.SparkContext.stop(SparkContext.scala:2360)
+	at org.apache.spark.SparkContext.stop(SparkContext.scala:2311)
+	at org.apache.spark.SparkContext$$anon$3.run(SparkContext.scala:2298)
+Caused by: org.apache.spark.SparkException: Could not find AppClient.
+	at org.apache.spark.rpc.netty.Dispatcher.postMessage(Dispatcher.scala:181)
+	at org.apache.spark.rpc.netty.Dispatcher.postLocalMessage(Dispatcher.scala:146)
+	at org.apache.spark.rpc.netty.NettyRpcEnv.askAbortable(NettyRpcEnv.scala:245)
+	at org.apache.spark.rpc.netty.NettyRpcEndpointRef.askAbortable(NettyRpcEnv.scala:561)
+	at org.apache.spark.rpc.netty.NettyRpcEndpointRef.ask(NettyRpcEnv.scala:565)
+	at org.apache.spark.rpc.RpcEndpointRef.ask(RpcEndpointRef.scala:72)
+	... 17 more
+26/11/29 01:43:16 ERROR TransportRequestHandler: Error sending result StreamResponse[streamId=/files/software.amazon.awssdk_bundle-2.35.4.jar,byteCount=686119507,body=FileSegmentManagedBuffer[file=/home/ubuntu/.ivy2.5.2/jars/software.amazon.awssdk_bundle-2.35.4.jar,offset=0,length=686119507]] to /172.31.47.238:33772; closing connection
+io.netty.channel.StacklessClosedChannelException
+	at io.netty.channel.AbstractChannel.close(ChannelPromise)(Unknown Source)
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/code/spark_cluster_etl.py", line 307, in <module>
+    main()
+  File "/home/ubuntu/6000-Final-Project/code/spark_cluster_etl.py", line 171, in main
+    m["split_rows"] = T.run("2. count rows, splittable read",
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/code/spark_cluster_etl.py", line 67, in run
+    out = fn()
+          ^^^^
+  File "/home/ubuntu/6000-Final-Project/code/spark_cluster_etl.py", line 172, in <lambda>
+    lambda: sp.count(), f"{m['split_partitions']} partitions")
+            ^^^^^^^^^^
+  File "/home/ubuntu/spark-4.3.0-bin-hadoop3/python/lib/pyspark.zip/pyspark/sql/classic/dataframe.py", line 500, in count
+  File "/home/ubuntu/spark-4.3.0-bin-hadoop3/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1362, in __call__
+  File "/home/ubuntu/spark-4.3.0-bin-hadoop3/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 256, in deco
+  File "/home/ubuntu/spark-4.3.0-bin-hadoop3/python/lib/py4j-0.10.9.9-src.zip/py4j/protocol.py", line 327, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling o71.count.
+: org.apache.spark.SparkException: Job aborted due to stage failure: Master removed our application: KILLED
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:4568)
+	at scala.Option.getOrElse(Option.scala:201)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:4568)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:4560)
+	at scala.collection.immutable.List.foreach(List.scala:323)
+	at org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:4560)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:2054)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:2054)
+	at scala.Option.foreach(Option.scala:437)
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:2054)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:4839)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:4767)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:4756)
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)
+
