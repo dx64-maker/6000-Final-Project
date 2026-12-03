@@ -8,6 +8,7 @@ spark-warehouse/
 metastore_db/
 derby.log
 mlruns/
+mlflow.db
 mlartifacts/
 
 # quarto build output
