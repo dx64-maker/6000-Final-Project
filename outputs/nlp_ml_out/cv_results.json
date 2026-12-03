@@ -1,0 +1,98 @@
+[
+  {
+    "model": "masked_note | LogisticRegression (CV)",
+    "best_params": {
+      "regParam": 0.001,
+      "elasticNetParam": 0.0
+    },
+    "cv_accuracy": 0.201,
+    "test_accuracy": 0.2024,
+    "test_f1": 0.1776,
+    "seconds": 461.3,
+    "grid": [
+      [
+        {
+          "regParam": 0.001,
+          "elasticNetParam": 0.0
+        },
+        0.201
+      ],
+      [
+        {
+          "regParam": 0.001,
+          "elasticNetParam": 0.5
+        },
+        0.1997
+      ],
+      [
+        {
+          "regParam": 0.01,
+          "elasticNetParam": 0.0
+        },
+        0.1989
+      ],
+      [
+        {
+          "regParam": 0.01,
+          "elasticNetParam": 0.5
+        },
+        0.1975
+      ],
+      [
+        {
+          "regParam": 0.1,
+          "elasticNetParam": 0.0
+        },
+        0.1987
+      ],
+      [
+        {
+          "regParam": 0.1,
+          "elasticNetParam": 0.5
+        },
+        0.1974
+      ]
+    ]
+  },
+  {
+    "model": "structured_only | RandomForest (CV)",
+    "best_params": {
+      "numTrees": 100,
+      "maxDepth": 10
+    },
+    "cv_accuracy": 0.1689,
+    "test_accuracy": 0.1766,
+    "test_f1": 0.1475,
+    "seconds": 689.2,
+    "grid": [
+      [
+        {
+          "numTrees": 50,
+          "maxDepth": 5
+        },
+        0.1498
+      ],
+      [
+        {
+          "numTrees": 50,
+          "maxDepth": 10
+        },
+        0.1674
+      ],
+      [
+        {
+          "numTrees": 100,
+          "maxDepth": 5
+        },
+        0.1498
+      ],
+      [
+        {
+          "numTrees": 100,
+          "maxDepth": 10
+        },
+        0.1689
+      ]
+    ]
+  }
+]

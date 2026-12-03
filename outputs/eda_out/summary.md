@@ -66,7 +66,7 @@
     264.0,
     273.0
   ],
-  "runtime_seconds": 77.4,
+  "runtime_seconds": 111.1,
   "spark": {
     "version": "3.5.3",
     "default_parallelism": 2,

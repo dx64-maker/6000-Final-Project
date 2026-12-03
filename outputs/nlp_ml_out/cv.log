@@ -1,0 +1,200 @@
+nohup: ignoring input
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/03 04:20:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[data] train 88,813 / test 22,187
+[cv] masked_note | LogisticRegression (CV): best {'regParam': 0.001, 'elasticNetParam': 0.0} cv_acc=0.2010 test_acc=0.2024 (461s)
+[cv] structured_only | RandomForest (CV): best {'numTrees': 100, 'maxDepth': 10} cv_acc=0.1689 test_acc=0.1766 (689s)
+
+# Cross-validated tuning (MLlib CrossValidator, 3-fold)
+
+Train 88,813 / test 22,187; same split as the main run (seed 6000).
+
+| Model | Best parameters | CV accuracy | Test accuracy | Test F1 | Time (s) |
+|---|---|---|---|---|---|
+| masked_note · LogisticRegression (CV) | regParam=0.001, elasticNetParam=0.0 | 20.1% | 20.2% | 0.178 | 461.3 |
+| structured_only · RandomForest (CV) | numTrees=100, maxDepth=10 | 16.9% | 17.7% | 0.147 | 689.2 |
+
+**masked_note | LogisticRegression (CV)**, every grid point (mean CV accuracy):
+
+- regParam=0.001, elasticNetParam=0.0: 20.1%
+- regParam=0.001, elasticNetParam=0.5: 20.0%
+- regParam=0.01, elasticNetParam=0.0: 19.9%
+- regParam=0.01, elasticNetParam=0.5: 19.8%
+- regParam=0.1, elasticNetParam=0.0: 19.9%
+- regParam=0.1, elasticNetParam=0.5: 19.7%
+
+**structured_only | RandomForest (CV)**, every grid point (mean CV accuracy):
+
+- numTrees=50, maxDepth=5: 15.0%
+- numTrees=50, maxDepth=10: 16.7%
+- numTrees=100, maxDepth=5: 15.0%
+- numTrees=100, maxDepth=10: 16.9%
+
+Done. Results in outputs/nlp_ml_out/cv_results.md
+rom Java side is empty")
+py4j.protocol.Py4JNetworkError: Answer from Java side is empty
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/java_gateway.py", line 1038, in send_command
+    response = connection.send_command(command)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/clientserver.py", line 539, in send_command
+    raise Py4JNetworkError(
+py4j.protocol.Py4JNetworkError: Error while sending or receiving
+ERROR:root:Exception while sending command.
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/code/cv_tuning.py", line 113, in main
+    cvm = cv.fit(tr)
+          ^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 205, in fit
+    return self._fit(dataset)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/tuning.py", line 847, in _fit
+    for j, metric, subModel in pool.imap_unordered(lambda f: f(), tasks):
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/tuning.py", line 847, in <lambda>
+    for j, metric, subModel in pool.imap_unordered(lambda f: f(), tasks):
+                                                             ^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/util.py", line 342, in wrapped
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/tuning.py", line 113, in singleTask
+    index, model = next(modelIter)
+                   ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 98, in __next__
+    return index, self.fitSingleModel(index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 156, in fitSingleModel
+    return estimator.fit(dataset, paramMaps[index])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 203, in fit
+    return self.copy(params)._fit(dataset)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/wrapper.py", line 381, in _fit
+    java_model = self._fit_java(dataset)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/wrapper.py", line 378, in _fit_java
+    return self._java_obj.fit(dataset._jdf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/java_gateway.py", line 1322, in __call__
+    return_value = get_return_value(
+                   ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/errors/exceptions/captured.py", line 179, in deco
+    return f(*a, **kw)
+           ^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/protocol.py", line 334, in get_return_value
+    raise Py4JError(
+py4j.protocol.Py4JError: An error occurred while calling o581.fit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/clientserver.py", line 516, in send_command
+    raise Py4JNetworkError("Answer from Java side is empty")
+py4j.protocol.Py4JNetworkError: Answer from Java side is empty
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/java_gateway.py", line 1038, in send_command
+    response = connection.send_command(command)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/clientserver.py", line 539, in send_command
+    raise Py4JNetworkError(
+py4j.protocol.Py4JNetworkError: Error while sending or receiving
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/code/cv_tuning.py", line 113, in main
+    cvm = cv.fit(tr)
+          ^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 205, in fit
+    return self._fit(dataset)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/tuning.py", line 847, in _fit
+    for j, metric, subModel in pool.imap_unordered(lambda f: f(), tasks):
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/tuning.py", line 847, in <lambda>
+    for j, metric, subModel in pool.imap_unordered(lambda f: f(), tasks):
+                                                             ^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/util.py", line 342, in wrapped
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/tuning.py", line 113, in singleTask
+    index, model = next(modelIter)
+                   ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 98, in __next__
+    return index, self.fitSingleModel(index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 156, in fitSingleModel
+    return estimator.fit(dataset, paramMaps[index])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/base.py", line 203, in fit
+    return self.copy(params)._fit(dataset)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/wrapper.py", line 381, in _fit
+    java_model = self._fit_java(dataset)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/ml/wrapper.py", line 378, in _fit_java
+    return self._java_obj.fit(dataset._jdf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/java_gateway.py", line 1322, in __call__
+    return_value = get_return_value(
+                   ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/errors/exceptions/captured.py", line 179, in deco
+    return f(*a, **kw)
+           ^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/protocol.py", line 334, in get_return_value
+    raise Py4JError(
+py4j.protocol.Py4JError: An error occurred while calling o581.fit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/6000-Final-Project/code/cv_tuning.py", line 147, in <module>
+    main()
+  File "/home/ubuntu/6000-Final-Project/code/cv_tuning.py", line 111, in main
+    with mlflow.start_run(run_name=name):
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/mlflow/tracking/fluent.py", line 391, in __exit__
+    end_run(RunStatus.to_string(status))
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/mlflow/tracking/fluent.py", line 757, in end_run
+    MlflowClient().set_terminated(last_active_run_id, status)
+    ^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/mlflow/tracking/client.py", line 277, in __init__
+    self._registry_uri = registry_utils._resolve_registry_uri(registry_uri, tracking_uri)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/mlflow/tracking/_model_registry/utils.py", line 190, in _resolve_registry_uri
+    or _get_registry_uri_from_context()
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/mlflow/tracking/_model_registry/utils.py", line 116, in _get_registry_uri_from_context
+    elif (uri := MLFLOW_REGISTRY_URI.get()) or (uri := _get_registry_uri_from_spark_session()):
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/mlflow/tracking/_model_registry/utils.py", line 102, in _get_registry_uri_from_spark_session
+    return session.conf.get("spark.mlflow.modelRegistryUri", None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/pyspark/sql/conf.py", line 58, in get
+    return self._jconf.get(key, default)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/java_gateway.py", line 1321, in __call__
+    answer = self.gateway_client.send_command(command)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/java_gateway.py", line 1036, in send_command
+    connection = self._get_connection()
+                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/clientserver.py", line 284, in _get_connection
+    connection = self._create_new_connection()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/clientserver.py", line 291, in _create_new_connection
+    connection.connect_to_java_server()
+  File "/home/ubuntu/6000-Final-Project/.venv/lib/python3.12/site-packages/py4j/clientserver.py", line 438, in connect_to_java_server
+    self.socket.connect((self.java_address, self.java_port))
+ConnectionRefusedError: [Errno 111] Connection refused

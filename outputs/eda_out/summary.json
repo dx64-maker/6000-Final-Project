@@ -1,0 +1,75 @@
+{
+  "input": "s3a://dsan6000-final/nyc-shelters/intake_log.csv",
+  "sample_fraction": 0.01,
+  "missing_expected_columns": [],
+  "unexpected_columns": [],
+  "rows": 1126,
+  "distinct_intake_id": 1126,
+  "text_and_photo_size": {
+    "photo_chars": 38955672,
+    "note_chars": 2194833,
+    "avg_photo_chars": 34596.51154529307,
+    "avg_note_chars": 1949.2300177619893
+  },
+  "categorical_cardinality": {
+    "household_type": 3,
+    "program_type": 1,
+    "contact_type": 1,
+    "presenting_reason": 10,
+    "prior_living_situation_reported": 6,
+    "employment_status_reported": 4,
+    "income_status_reported": 4,
+    "primary_barrier": 10,
+    "potential_referral": 10,
+    "referral_status": 1,
+    "client_goal": 4,
+    "housing_eligibility_verified": 1,
+    "staff_role": 1,
+    "synthetic_data": 1
+  },
+  "date_range": {
+    "min_date": "2026-02-14",
+    "max_date": "2026-11-11",
+    "unparsed_intake_date": "0"
+  },
+  "sample_raw_intake_dates": [
+    "2026-10-05",
+    "2026-07-12",
+    "2026-05-16",
+    "2026-06-03",
+    "2026-11-05"
+  ],
+  "avg_needs_per_intake": 4.0,
+  "data_quality": {
+    "age_out_of_range": 0,
+    "age_under_18": 0,
+    "negative_children": 0,
+    "family_with_zero_children": 0,
+    "single_adult_with_children": 0,
+    "negative_instability_days": 0,
+    "followup_before_intake": 0,
+    "followup_days_mismatch": 0,
+    "note_word_count_mismatch": 0,
+    "synthetic_flag_not_true": 0,
+    "corrupt_csv_rows": 0,
+    "duplicate_intake_id_contact_type": 0,
+    "followups": 0,
+    "followups_matching_an_initial_intake_id": 0
+  },
+  "note_word_count_p05_p50_p95": [
+    259.0,
+    264.0,
+    273.0
+  ],
+  "sample_notes": [
+    "Client Reese J., age 58, presented for an initial emergency shelter intake on 2026-10-05. Client reported housing instability related to domestic violence safety concern and described the most recent living arrangement as leaving unsafe residence. Client estimated that the current period without sta",
+    "Client Skyler M., age 18, presented for an initial emergency shelter intake on 2026-07-12. Client reported housing instability related to lease nonrenewal and described the most recent living arrangement as staying with friends. Client estimated that the current period without stable housing began a",
+    "Client Kendall J., age 39, presented for an initial emergency shelter intake on 2026-05-16. Client reported housing instability related to long-term housing instability and described the most recent living arrangement as emergency shelter. Client estimated that the current period without stable hous"
+  ],
+  "runtime_seconds": 111.1,
+  "spark": {
+    "version": "3.5.3",
+    "default_parallelism": 2,
+    "executors": "n/a"
+  }
+}
