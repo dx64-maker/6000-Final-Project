@@ -8,7 +8,8 @@ on the same 80/20 split (seed 6000) as nlp_ml_pipeline.py, then scores the best 
 on the held-out test set. Everything is logged to MLflow (experiment nyc-shelters-q3-q4).
 
 For speed, text is tokenized with Spark ML (RegexTokenizer + StopWordsRemover); the main
-pipeline used Spark NLP (19 min on 2 cores). The masking of the 39 dropdown phrases is the same.
+pipeline used Spark NLP (19 min on 2 cores). The masking (dropdown phrases, immediate-need
+phrases and the client's first name) is kept identical to nlp_ml_pipeline.py.
 
 Run on the main EC2 instance, from the repo root (data/star is already there):
   source .venv/bin/activate && python code/cv_tuning.py
@@ -30,7 +31,7 @@ def main():
     import mlflow, re
     from pyspark.sql import SparkSession, functions as F
     from pyspark.ml import Pipeline
-    from pyspark.ml.feature import StringIndexer, OneHotEncoder, VectorAssembler, CountVectorizer, IDF
+    from pyspark.ml.feature import StringIndexer, OneHotEncoder, VectorAssembler, CountVectorizer, IDF, StandardScaler
     from pyspark.ml.classification import LogisticRegression, RandomForestClassifier
     from pyspark.ml.evaluation import MulticlassClassificationEvaluator
     from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
@@ -55,13 +56,23 @@ def main():
     df = fact.join(dim, "reason_key").join(notes, "intake_id").join(need_wide, "intake_id", "left").na.fill(0, need_cols)
     if a.sample_frac:
         df = df.sample(fraction=a.sample_frac, seed=a.seed)
-    values = set()
+    # Must stay identical to the masking in nlp_ml_pipeline.py, or the tuned model is being
+    # scored on a different feature space than the one the report compares it against.
+    values = set(need_list)
     for c in P.DERIVED_TEXT_FIELDS:
         src = dim if c in dim.columns else fact
         values |= {r[0] for r in src.select(c).distinct().collect() if r[0]}
     values = sorted(values, key=len, reverse=True)
     mask_re = r"(?i)\b(" + "|".join(re.escape(v) for v in values) + r")\b"
-    df = df.withColumn("note_masked", F.regexp_replace("intake_note", mask_re, " "))
+    df = (df.withColumn("note_masked", F.regexp_replace("intake_note", mask_re, " "))
+            .withColumn("client_first",
+                        F.regexp_extract("intake_note", r"(?i)^\s*Client\s+([A-Za-z]+)", 1)))
+    df = df.withColumn("note_masked",
+                       F.when(F.length("client_first") > 1,
+                              F.regexp_replace(F.col("note_masked"),
+                                               F.concat(F.lit(r"(?i)\b"), F.col("client_first"), F.lit(r"\b")),
+                                               F.lit(" ")))
+                       .otherwise(F.col("note_masked")))
     tok = Pipeline(stages=P.token_stages("note_masked", "tok_masked", False)).fit(df)
     data = tok.transform(df).select("presenting_reason", "tok_masked", *P.NON_DERIVED_CATS,
                                     *P.NON_DERIVED_NUMS, *need_cols)
@@ -75,7 +86,9 @@ def main():
     ev_f1 = MulticlassClassificationEvaluator(labelCol="label", metricName="f1")
     cat_stages = [StringIndexer(inputCol=c, outputCol=c + "_i", handleInvalid="keep") for c in P.NON_DERIVED_CATS] + \
         [OneHotEncoder(inputCols=[c + "_i" for c in P.NON_DERIVED_CATS], outputCols=[c + "_oh" for c in P.NON_DERIVED_CATS]),
-         VectorAssembler(inputCols=[c + "_oh" for c in P.NON_DERIVED_CATS] + P.NON_DERIVED_NUMS + need_cols,
+         VectorAssembler(inputCols=P.NON_DERIVED_NUMS, outputCol="num_raw"),
+         StandardScaler(inputCol="num_raw", outputCol="num_scaled", withMean=True, withStd=True),
+         VectorAssembler(inputCols=[c + "_oh" for c in P.NON_DERIVED_CATS] + ["num_scaled"] + need_cols,
                          outputCol="struct")]
 
     lr = LogisticRegression(featuresCol="tfidf", labelCol="label", maxIter=50)

@@ -302,10 +302,12 @@ def main():
         savefig("fig4_immediate_needs.png")
 
     if len(reason_by_hh_pdf):
-        top_reasons = rp["presenting_reason"].head(8).tolist()
-        sub = reason_by_hh_pdf[reason_by_hh_pdf["presenting_reason"].isin(top_reasons)]
-        piv = sub.pivot_table(index="presenting_reason", columns="household_type", values="count", aggfunc="sum").fillna(0)
-        (piv.div(piv.sum(axis=0), axis=1) * 100).plot.barh(figsize=(8, 5))
+        # Normalise over ALL reasons. Keeping only the top 8 first made each column sum to less
+        # than that household type's real total, so every bar was inflated and a reason whose
+        # partner had been dropped showed as 100% of its household type.
+        piv = reason_by_hh_pdf.pivot_table(index="presenting_reason", columns="household_type",
+                                           values="count", aggfunc="sum").fillna(0)
+        (piv.div(piv.sum(axis=0), axis=1) * 100).plot.barh(figsize=(8, 6))
         plt.title("Presenting reason share within each household type (%)"); plt.xlabel("% of household type")
         savefig("fig5_reason_by_household.png")
 

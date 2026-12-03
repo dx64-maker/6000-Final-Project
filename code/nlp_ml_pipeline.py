@@ -135,7 +135,7 @@ def main():
     from pyspark.sql import functions as F
     from pyspark.ml import Pipeline
     from pyspark.ml.feature import (StringIndexer, OneHotEncoder, VectorAssembler,
-                                    CountVectorizer, IDF)
+                                    CountVectorizer, IDF, StandardScaler)
     from pyspark.ml.classification import LogisticRegression, NaiveBayes, RandomForestClassifier
     from pyspark.ml.evaluation import MulticlassClassificationEvaluator
     from pyspark.ml.clustering import LDA
@@ -164,21 +164,37 @@ def main():
         df = df.sample(fraction=a.sample_frac, seed=a.seed)
 
     # ------------------------------------------------------------------ masking
-    values = set()
+    # Mask every structured value the template copies into the note: the four fields that are
+    # 1:1 with presenting_reason, plus the immediate-need phrases. The needs are a random 4-of-8
+    # draw with ~50% document frequency each, so leaving them in gave LDA nothing but need
+    # co-occurrence to find and put them right on the maxDF cut-off.
+    values = set(need_list)
     for c in DERIVED_TEXT_FIELDS:
         src = dim if c in dim.columns else fact
         values |= {r[0] for r in src.select(c).distinct().collect() if r[0]}
     values = sorted(values, key=len, reverse=True)
     mask_re = r"(?i)\b(" + "|".join(re.escape(v) for v in values) + r")\b"
     R["masked_phrases"] = values
+    # The client's first name opens every note ("Client Blake M., age 41, ..."). Names are random,
+    # so any apparent predictiveness is noise -- drop them so the top-term table is readable.
     df = (df.withColumn("note_masked", F.regexp_replace("intake_note", mask_re, " "))
+            .withColumn("client_first",
+                        F.regexp_extract("intake_note", r"(?i)^\s*Client\s+([A-Za-z]+)", 1)))
+    df = (df.withColumn("note_masked",
+                        F.when(F.length("client_first") > 1,
+                               F.regexp_replace(F.col("note_masked"),
+                                                F.concat(F.lit(r"(?i)\b"), F.col("client_first"), F.lit(r"\b")),
+                                                F.lit(" ")))
+                        .otherwise(F.col("note_masked")))
             .withColumn("reason_in_note",
                         F.expr("instr(lower(intake_note), lower(presenting_reason)) > 0")))
 
     # tokens for both versions of the note (Spark NLP, or fallback). Spark is lazy, so a Spark NLP
     # problem may only show up when the data is processed: catch both fit and count.
-    keep = ["intake_id", "presenting_reason", "reason_in_note", "tok_raw", "tok_masked"] + \
-           NON_DERIVED_CATS + NON_DERIVED_NUMS + need_cols
+    # household_type and children_count are carried for the baseline calculations only -- they are
+    # derived from presenting_reason and are never put into a feature vector.
+    keep = ["intake_id", "presenting_reason", "reason_in_note", "tok_raw", "tok_masked",
+            "household_type", "children_count"] + NON_DERIVED_CATS + NON_DERIVED_NUMS + need_cols
 
     def tokenize(use_nlp):
         stages = token_stages("intake_note", "tok_raw", use_nlp) + \
@@ -218,9 +234,14 @@ def main():
     cat_idx = [StringIndexer(inputCol=c, outputCol=c + "_i", handleInvalid="keep") for c in NON_DERIVED_CATS]
     cat_ohe = OneHotEncoder(inputCols=[c + "_i" for c in NON_DERIVED_CATS],
                             outputCols=[c + "_oh" for c in NON_DERIVED_CATS])
-    struct_vec = VectorAssembler(inputCols=[c + "_oh" for c in NON_DERIVED_CATS] + NON_DERIVED_NUMS + need_cols,
+    # age (18-70) and instability days (2-170) sit on a completely different scale from the 0/1
+    # one-hot and need columns. Under one L2 penalty that alone left logistic regression behind
+    # the random forest on identical features, so standardise the numeric block first.
+    num_vec = VectorAssembler(inputCols=NON_DERIVED_NUMS, outputCol="num_raw")
+    num_scaler = StandardScaler(inputCol="num_raw", outputCol="num_scaled", withMean=True, withStd=True)
+    struct_vec = VectorAssembler(inputCols=[c + "_oh" for c in NON_DERIVED_CATS] + ["num_scaled"] + need_cols,
                                  outputCol="struct")
-    struct_stages = cat_idx + [cat_ohe, struct_vec]
+    struct_stages = cat_idx + [cat_ohe, num_vec, num_scaler, struct_vec]
 
     def tfidf(tok_col):
         return [CountVectorizer(inputCol=tok_col, outputCol=tok_col + "_tf", vocabSize=a.vocab, minDF=5),
@@ -263,12 +284,67 @@ def main():
     R["models"] = results
     R["chance_accuracy"] = round(1 / len(labels), 4)
 
-    # ---- residual leakage: most predictive words left after masking
+    # ---- the baselines these accuracies should actually be read against.
+    # The cluster ETL measured max 1 distinct household_type per reason, i.e. household_type is
+    # 1:1 with the label, so "guess the commonest reason for this household type" is the real
+    # yardstick -- not 1/10. The masked notes only reveal whether children are mentioned, which
+    # separates the family pair and nothing else, giving a lower ceiling again.
+    def best_rule_acc(d, col):
+        tot = (d.groupBy(col, "presenting_reason").count()
+                .groupBy(col).agg(F.max("count").alias("best"))
+                .agg(F.sum("best")).first()[0])
+        return round(tot / R["n_rows"], 4)
+
+    data_b = data.withColumn("kids_mentioned", F.col("children_count") > 0)
+    R["baseline_chance"] = R["chance_accuracy"]
+    R["baseline_household_type_rule"] = best_rule_acc(data_b, "household_type")
+    R["masked_text_ceiling"] = best_rule_acc(data_b, "kids_mentioned")
+    R["reasons_per_household_type"] = {
+        r["household_type"]: {"reasons": int(r["reasons"]), "n": int(r["n"])}
+        for r in data.groupBy("household_type")
+                     .agg(F.countDistinct("presenting_reason").alias("reasons"),
+                          F.count(F.lit(1)).alias("n")).collect()}
+
+    # ---- are the "non-derived" structured fields really independent of the label?
+    # structured_only scored well above chance, which should be impossible if these fields were
+    # drawn independently of presenting_reason. Measure it instead of assuming it.
+    R["non_derived_check"] = {
+        c: {"max_distinct_per_reason": int(data.groupBy("presenting_reason")
+                                              .agg(F.countDistinct(c).alias("d"))
+                                              .agg(F.max("d")).first()[0]),
+            "best_rule_accuracy": best_rule_acc(data, c)}
+        for c in NON_DERIVED_CATS}
+    R["age_by_household_type"] = {
+        r["household_type"]: {"min": int(r["lo"]), "max": int(r["hi"]), "mean": round(float(r["mu"]), 1)}
+        for r in data.groupBy("household_type").agg(F.min("age").alias("lo"), F.max("age").alias("hi"),
+                                                    F.avg("age").alias("mu")).collect()}
+
+    # ---- which structured feature carries that signal (random forest importances)
+    rf_pm = fitted["structured_only | RandomForest"][0]
+    rf_model = rf_pm.stages[-1]
+    try:
+        attrs = rf_pm.transform(train.limit(10)).schema["struct"].metadata["ml_attr"]["attrs"]
+        fnames = [f"f{i}" for i in range(rf_model.numFeatures)]
+        for group in attrs.values():
+            for at in group:
+                fnames[at["idx"]] = at["name"]
+    except Exception:
+        fnames = [f"f{i}" for i in range(rf_model.numFeatures)]
+    imps = rf_model.featureImportances.toArray()
+    R["rf_structured_importances"] = {fnames[i]: round(float(imps[i]), 4)
+                                      for i in np.argsort(-imps)[:12] if imps[i] > 0}
+
+    # ---- residual leakage: most predictive words left after masking.
+    # Reported with their coefficients: when a class has no signal left the top terms are just
+    # whichever common stems happen to sort first, and the magnitudes make that visible.
     pm, pred = fitted["masked_note | LogisticRegression"]
     vocab = pm.stages[0].vocabulary
     coef = pm.stages[-1].coefficientMatrix.toArray()
-    top_terms = {labels[i]: [vocab[j] for j in np.argsort(-coef[i])[:8]] for i in range(len(labels))}
+    top_terms = {labels[i]: [f"{vocab[j]} ({coef[i][j]:+.2f})" for j in np.argsort(-coef[i])[:8]]
+                 for i in range(len(labels))}
     R["masked_lr_top_terms"] = top_terms
+    R["masked_lr_max_abs_coef"] = {labels[i]: round(float(np.abs(coef[i]).max()), 3)
+                                   for i in range(len(labels))}
 
     # ---- confusion matrix (masked LR)
     cm = (pred.groupBy("label", "prediction").count().toPandas()
@@ -310,7 +386,7 @@ def main():
     # ------------------------------------------------------------------ Q3: LDA topics
     with mlflow.start_run(run_name=f"LDA k={a.lda_k} on masked notes"):
         cv = CountVectorizer(inputCol="tok_masked", outputCol="tf_lda", vocabSize=3000, minDF=10,
-                             maxDF=0.5).fit(data)   # drop template words found in >50% of notes
+                             maxDF=0.35).fit(data)  # 0.5 sat exactly on the need phrases' ~50% DF
         lda_data = cv.transform(data).select("presenting_reason", "tf_lda")
         n_fit = min(1.0, a.lda_sample / max(R["n_rows"], 1))
         fit_df = lda_data.sample(fraction=n_fit, seed=a.seed).cache()
@@ -359,8 +435,30 @@ def main():
          "| Features | Algorithm | Accuracy | F1 (weighted) | Fit (s) |", "|---|---|---|---|---|"]
     L += [f"| {r['features']} | {r['algorithm']} | {r['accuracy']:.1%} | {r['f1']:.3f} | {r['fit_seconds']} |"
           for r in results]
-    L += ["", "## Words still predictive after masking (top 8 per class, masked LR)", ""]
-    L += [f"- **{k}**: {', '.join(v)}" for k, v in top_terms.items()]
+    L += ["", "### Baselines to read those against", "",
+          f"- Chance, 10 balanced classes: **{R['baseline_chance']:.1%}**",
+          f"- Guess the commonest reason for the household type (household_type is 1:1 with the "
+          f"label): **{R['baseline_household_type_rule']:.1%}**",
+          f"- Ceiling for the masked notes, which only reveal whether children are mentioned: "
+          f"**{R['masked_text_ceiling']:.1%}**",
+          "",
+          "Reasons per household type: " +
+          "; ".join(f"{k} = {v['reasons']} reason(s), n={v['n']:,}"
+                    for k, v in R["reasons_per_household_type"].items()),
+          "", "### Are the \"non-derived\" structured fields independent of the label?", "",
+          "| field | max distinct per reason | best single-field rule |", "|---|---|---|"]
+    L += [f"| {c} | {v['max_distinct_per_reason']} | {v['best_rule_accuracy']:.1%} |"
+          for c, v in R["non_derived_check"].items()]
+    L += ["", "Age by household type (a band here would make `age` a proxy for the label): " +
+          "; ".join(f"{k} {v['min']}-{v['max']} (mean {v['mean']})"
+                    for k, v in R["age_by_household_type"].items()),
+          "", "### Random forest feature importances (structured_only)", ""]
+    L += [f"- {k}: {v}" for k, v in R["rf_structured_importances"].items()]
+    L += ["", "## Words still predictive after masking (top 8 per class, masked LR)", "",
+          "Coefficients are shown; near-zero values mean the class has no residual signal and the "
+          "terms are only whichever stems sort first.", ""]
+    L += [f"- **{k}** (max |coef| {R['masked_lr_max_abs_coef'][k]}): {', '.join(v)}"
+          for k, v in top_terms.items()]
     L += ["", f"## Q3: LDA topics (k={a.lda_k}, masked notes, words in >50% of notes removed, log perplexity {R['lda_log_perplexity']})", ""]
     L += [f"- **{k}**: {', '.join(v)}" for k, v in R["lda_topics"].items()]
     L += ["", "## Topic share by presenting_reason", "",
