@@ -23,3 +23,6 @@ __pycache__/
 .venv/
 .DS_Store
 .env
+
+# full-quality originals kept out of git (too large for this network to push)
+originals/
