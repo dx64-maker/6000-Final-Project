@@ -1,0 +1,2 @@
+/* Quarto manuscripts list the Typst PDF twice under "Other Formats"; keep only the entry labelled "PDF". */
+.quarto-alternate-formats .quarto-title-meta-contents:last-child { display: none; }
