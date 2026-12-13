@@ -1,17 +1,33 @@
 project:
   type: manuscript
+  output-dir: _manuscript
+  resources:
+    - docs/*.pdf
 
 manuscript:
   article: index.qmd
 
 format:
   html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    theme: cosmo
+    css: styles.css
+    fig-align: center
+    format-links:
+      - format: typst
+        text: PDF
+        icon: file-pdf
     comments:
       hypothesis: false
-    toc: true
-  pdf:
-    documentclass: article
-    papersize: letter
+  typst:
+    papersize: us-letter
+    margin:
+      x: 1in
+      y: 1in
+    fontsize: 10.5pt
+    number-sections: true
 
 execute:
   freeze: true

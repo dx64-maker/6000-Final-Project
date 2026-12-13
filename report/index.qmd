@@ -1,56 +1,416 @@
 ---
-title: "From Intake Log to Insight: NYC Shelter Intakes at Scale"
-subtitle: "DSAN 6000: Big Data and Cloud Computing — Final Project"
+title: "Do Shelter Intake Notes Say More Than the Dropdowns?"
+subtitle: "A Spark pipeline that turns a 3.78 GiB NYC shelter intake log into an analytical store, and tests whether the case notes carry information the structured fields do not"
 author:
-  - name: "[Your Name]"
+  - name: Dun Xie
     affiliations:
       - name: Georgetown University
 date: 2026-12-13
 abstract: |
-  [300–500 words. The problem (NYC's shelter reporting only publishes daily totals),
-  the data (a ~3.8 GB synthetic OLTP intake log with structured fields and free-text notes),
-  what you built (an OLTP→OLAP pipeline in Spark, Spark NLP on intake notes, MLlib models tracked in MLflow),
-  and the main findings.]
-keywords: [Spark, MLlib, Spark NLP, MLflow, OLAP, homelessness services]
+  New York City reports how many people are in shelter, but not what happens at intake. The course
+  dataset imitates that missing layer: a synthetic 3.78 GiB log of 111,000 shelter intakes with 26
+  fields, a free-text case note and a photo per record. I built a Spark 4.3 cluster on AWS EC2 that
+  reads the file from S3 in 31 parallel partitions instead of one, drops the photos (about 94% of the
+  bytes) and writes partitioned Parquet and a star schema in about five minutes, for about $0.25. The
+  Parquet is 171 times smaller than the CSV and answers the same query 64 times faster. Profiling the
+  full file showed a generated, perfectly balanced design with no outcomes, so the planned model of
+  referral completion could not be trained. Instead I used Spark NLP, MLlib and MLflow to ask whether
+  the notes add anything to the dropdowns. A classifier on the raw notes predicts the presenting reason
+  with 100% accuracy, because every note contains it word for word. Once 46 template phrases and the
+  client's name are masked, accuracy falls to 20%, exactly what the one remaining signal (whether
+  children are mentioned) allows, and an LDA topic model finds the same mix of topics in eight of the
+  ten reasons. The notes restate the dropdowns.
+keywords: [Spark, AWS EC2, S3, Parquet, star schema, Spark NLP, MLlib, MLflow, LDA, data leakage]
 bibliography: references.bib
+other-links:
+  - text: Final presentation slides (PDF)
+    href: docs/final_presentation_slides.pdf
+    icon: file-pdf
+  - text: EDA progress report (PDF)
+    href: docs/eda_progress_report.pdf
+    icon: file-pdf
+  - text: Spark progress report (PDF)
+    href: docs/spark_progress_report.pdf
+    icon: file-pdf
+code-links:
+  - text: GitHub repository
+    href: https://github.com/dx64-maker/6000-Final-Project
+    icon: github
 ---
 
 ## Introduction {#sec-intro}
 
-[Motivation from the Midterm vignette; the four research questions.]
+Public reporting on homelessness services in New York City is mostly about stocks: how many people
+slept in shelter on a given night. What happens at the front door, when a household first asks for
+help, lives in case-management systems that record one row per contact, with dropdown fields and a
+free-text note written by staff. Those systems are built to write single records quickly, not to answer
+questions across thousands of them [@reis2022fundamentals].
+
+The DSAN 6000 final-project dataset is a synthetic stand-in for such a system: one 3.78 GiB CSV of
+111,000 intakes in the course S3 bucket. It is large enough that the obvious laptop workflow breaks.
+The notes contain line breaks, so a safe CSV read runs on one core, and an embedded photo makes every
+row about 36 KB.
+
+The project had two goals. The first was engineering: move the log from its transactional (OLTP) form
+into an analytical (OLAP) store on a Spark cluster, and measure what that buys. The second was
+analytical, and changed during the project. The plan was to predict whether a referral is completed.
+The full-file profile showed that no referral is ever completed and that the notes repeat the dropdown
+fields, so the analysis became a test of whether the notes contain any information of their own:
+
+1. If they do, a model that cannot see the copied phrases should still predict why the household came.
+2. If they do not, its accuracy should fall to a level that can be calculated in advance.
+
+The answer is the second. The rest of the report explains how the pipeline was built, what the data
+looks like at full scale, how the leakage test was designed, and what a shelter agency could take from
+it.
+
+## Research questions {#sec-rq}
+
+| # | Question | Answer in |
+|:---|:---|:---|
+| Q1 | Can the raw OLTP log be converted on a Spark cluster into partitioned Parquet and a star schema, and how much smaller and faster is the result? | @sec-arch, @sec-spark |
+| Q2 | At full scale, who arrives, for what reasons, with what needs and over what period, and how clean is the data? | @sec-eda |
+| Q3 | What do the intake notes say once the phrases copied from the dropdown fields are removed? | @sec-m-nlp, @sec-r-nlp |
+| Q4 | Can MLlib models predict an intake outcome from the record, and which features carry the signal? | @sec-m-ml, @sec-r-ml |
+
+: Research questions and where each is answered. {#tbl-rq}
 
 ## Data {#sec-data}
 
-[Source `s3a://dsan6000-final/nyc-shelters/intake_log.csv`, size, 26 columns, data types.
-Summarize the data-quality findings from the EDA progress report.]
+### The intake log
+
+The data is `s3a://dsan6000-final/nyc-shelters/intake_log.csv`: one CSV of 4,055,249,999 bytes
+(3.78 GiB), 111,000 rows and 26 columns. Every row is flagged `synthetic_data = True`; no real client is
+represented.
+
+| Group | Columns |
+|:---|:---|
+| Identifiers and dates | `intake_id`, `intake_date`, `contact_type`, follow-up days and date, `staff_role` |
+| Household | `household_type`, client age, number of children |
+| Situation | `presenting_reason`, `prior_living_situation_reported`, `employment_status_reported`, `income_status_reported`, days of housing instability |
+| Service | `immediate_needs` (a `;`-separated list), `primary_barrier`, `potential_referral`, `referral_status`, `client_goal`, `housing_eligibility_verified`, `program_type` |
+| Unstructured | `intake_note` (free text), `note_word_count`, an embedded Base64 photo |
+
+: Columns of the intake log. {#tbl-schema}
+
+### What the bytes are made of
+
+| Measure | Value |
+|:---|:---|
+| Rows / columns | 111,000 / 26 |
+| Raw size | 3.78 GiB, about 36 KB per row |
+| Photo column | about 34,600 characters per row, about 94% of the file |
+| Intake note | about 1,950 characters (median 264 words), about 5% |
+| All other 24 columns | under 1% |
+| Missing values | 0 in every column |
+| Date range | 2026-02-14 to 2026-11-11 (271 days) |
+
+: Scale of the dataset. Size shares are from the 1% EDA sample. {#tbl-scale}
+
+Two facts shaped every later step. The notes contain paragraph breaks inside quoted fields, so a
+line-by-line reader splits records and the safe default (`multiLine=true`) reads the whole file in a
+single task. And the photos dominate the size but answer none of the research questions, so they are
+dropped at the first opportunity.
+
+## Exploratory analysis {#sec-eda}
+
+The EDA script was developed on a 1% sample (1,126 intakes, seed 6000), because the 2-vCPU main
+instance could not hold the photo column for the full file. Every full-file count below (outcomes,
+balance, dependencies, quality checks) comes from the cluster job in @sec-spark, which processed all
+111,000 rows.
+
+### There are no outcomes to predict
+
+All 111,000 rows are an Initial Intake with `referral_status` "Discussed, not confirmed",
+`housing_eligibility_verified` False and `program_type` Emergency Shelter. No intake has a follow-up.
+The outcome the proposal meant to predict, a completed referral, has a single value.
+
+### The design is perfectly balanced
+
+Each of the ten presenting reasons occurs exactly 11,100 times (@fig-reasons), and household types
+split exactly 77,700 / 22,200 / 11,100 (70 / 20 / 10%). Every intake lists exactly four of the eight
+possible needs, each need appears in roughly half of the intakes, and weekday counts are flat (146 to
+183 per weekday in the sample). This is what a generator produces, not what an intake desk does.
+
+![Presenting reasons in the full file. Every reason occurs exactly 11,100 times, and each reason belongs to exactly one household type.](figures/eda_reasons_by_household_full.png){#fig-reasons width=80%}
+
+### The reason writes most of the record
+
+For each presenting reason, `household_type`, `primary_barrier`, `potential_referral` and
+`prior_living_situation_reported` each take exactly one value. For example, "Job loss" always comes
+with the barrier "Employment and income" and the referral "employment services". Only employment
+status, income status and client goal vary independently, each split close to 25/25/25/25.
+
+### Clean data, uniform distributions
+
+Every data-quality check found zero problems across 111,000 rows: ages in range, child counts
+consistent with household type, no negative durations, follow-up dates consistent with intake dates,
+note word counts correct, no corrupt rows, no duplicate IDs, every row marked synthetic. The numeric
+fields look uniform rather than skewed: ages run from 18 to 70 (mean 42.2, SD 14.5, close to the 15.0
+of a uniform distribution) and days of instability from 2 to 170 (mean 87.9). Notes are templated:
+the middle 90% are 259 to 273 words long.
+
+::: {#fig-eda layout-ncol=2}
+
+![Intakes per month; February and November are partial months.](figures/eda_monthly_intakes.png){#fig-monthly}
+
+![Immediate needs, from exploding the `;`-separated list.](figures/eda_needs.png){#fig-needs}
+
+![Client age.](figures/eda_age.png){#fig-age}
+
+![Reported days of housing instability before intake.](figures/eda_instability_days.png){#fig-days}
+
+Distributions in the 1% EDA sample (1,126 intakes).
+:::
+
+### Querying the Parquet store
+
+Once the data is in Parquet, these questions are cheap to ask. The aggregation behind @fig-reasons
+(counts by reason and household type) takes 70.95 s on the raw CSV, which must be re-parsed every
+time, and 1.11 s on the Parquet. Restricting it to one month reads one partition and takes 0.33 s.
 
 ## Methods {#sec-methods}
 
-### Q1: OLTP → OLAP pipeline
+### Architecture {#sec-arch}
 
-[Raw CSV → partitioned Parquet → star schema (`fact_contact`, dimension tables, needs bridge table). Cluster set-up, runtime and cost.]
+| Stage | What it does | Technology |
+|:---|:---|:---|
+| 1. Source | Holds the raw 3.78 GiB intake log | Amazon S3 (`s3a://`) |
+| 2. Ingest and clean | Splittable read, parse with a fixed schema, drop photos, cast types, run quality checks | Spark 4.3.0 standalone cluster on EC2: master and driver on the main instance, executors on two `t3.large` workers |
+| 3. Store | Parquet partitioned by year/month; star schema `fact_intake`, `dim_reason`, `dim_date`, `bridge_need`, `intake_notes` [@kimball2013toolkit] | Parquet on S3 |
+| 4. Analyse | Note cleaning and masking, LDA topics, classifiers, cross-validation | PySpark 3.5.3, Spark NLP 5.5.3 [@kocaman2021sparknlp], Spark MLlib [@meng2016mllib] on the main instance |
+| 5. Track | Parameters, metrics and figures for every run | MLflow with a SQLite backend |
 
-### Q2: Large-scale EDA
+: The pipeline, stage by stage. {#tbl-arch}
 
-![Contacts per month by contact type.](figures/fig1_monthly_contacts.png){#fig-monthly}
+The splittable read is the key ingestion step. Instead of `multiLine=true`, the file is read as text
+with the record separator set to `"\nSYN-"`, the prefix of every `intake_id`, and each record is parsed
+with `from_csv` against an explicit schema. Because the separator is fixed, Spark can cut the file into
+31 input partitions and parse them in parallel; on a test file both readers returned identical rows.
+The star schema keeps the notes out of the fact table and turns the `;`-separated needs into a bridge
+table with one row per intake and need.
 
-### Q3: Spark NLP on intake notes
+### Note processing and topic model {#sec-m-nlp}
 
-[Pipeline, LDA topics, presenting-reason classifier, notes that disagree with their dropdown values.]
+`nlp_ml_pipeline.py` reads `fact_intake`, `bridge_need` and `intake_notes` and cleans every note with
+a Spark NLP pipeline (DocumentAssembler, Tokenizer, Normalizer, StopWordsCleaner, Stemmer). It first
+measures how often a note contains its own `presenting_reason`. It then builds a masked copy of each
+note with 46 phrases removed (the ten reasons and the barriers, referrals, prior living situations,
+household types and eight needs that the generator copies into the text) together with the client's
+first name. On the masked notes it fits an LDA topic model [@blei2003lda]: k = 8 topics, online
+optimiser, 15 iterations, a vocabulary of 3,000 stems that appear in at least 10 and at most 35% of
+notes. The average topic mix is then compared across the ten reasons.
 
-### Q4: Predicting completed referrals (MLlib + MLflow)
+### Classifiers and the leakage test {#sec-m-ml}
 
-[Features, models, evaluation (AUC-PR), MLflow comparison table.]
+Because there is no outcome, the label is `presenting_reason` (10 classes, 11,100 each), and the
+question is how much each feature set reveals about it [@kaufman2012leakage]. Data is split 80/20 with
+seed 6000 (88,813 training and 22,187 test intakes).
+
+| Feature set | Contents | Models |
+|:---|:---|:---|
+| Structured only | Age, children, days of instability (standardised); eight need flags; one-hot employment status, income status and client goal | Logistic regression, random forest |
+| Raw note | TF-IDF of the stemmed note [@leskovec2014mining] | Logistic regression, naive Bayes |
+| Masked note | TF-IDF of the masked note | Logistic regression, naive Bayes |
+| Masked note + structured | Both | Logistic regression |
+
+: Feature sets and models. {#tbl-features}
+
+The four fields the reason determines are excluded from the structured set, since they would give 100%
+for a trivial reason. For each remaining field the script reports the best accuracy a single-field
+lookup rule can reach, to check that it is not a hidden copy of the label. Results are read against
+three baselines: chance (10%); a rule that guesses the commonest reason for the household type (30%);
+and the ceiling for the masked notes (20%, derived in @sec-r-ml). The two models that do not leak are
+then tuned with 3-fold `CrossValidator`: masked-note logistic regression over `regParam` {0.001, 0.01,
+0.1} by `elasticNetParam` {0, 0.5}, and the structured random forest over `numTrees` {50, 100} by
+`maxDepth` {5, 10}. Every run is logged to MLflow (experiment `nyc-shelters-q3-q4`).
 
 ## Results {#sec-results}
 
-[Key figures and tables. Reference figures like @fig-monthly.]
+### What the notes say {#sec-r-nlp}
 
-## Discussion and Limitations {#sec-discussion}
+**100% of notes contain their own presenting reason word for word**, and they also restate the
+barrier, referral, living situation, household type and needs. Masking the 46 phrases and the name
+shortens an average note from 183.7 to 163.6 tokens, and what is left is mostly shared boilerplate.
 
-[Synthetic data, leakage controls, fairness across household types, what DHS could do with this.]
+@fig-topics shows the LDA result. Eight of the ten reasons have the same topic mix to two decimal
+places. The two family reasons, "Family housing loss" and "Reduced work hours", differ because 34% of
+their notes fall in topic T1 (top stems *minor*, *children*), against 3% for the others. Topic T4
+(*inform*, *note*, *clarifi*, *question*) is a generic documentation topic at about 2% everywhere. Once
+the copied fields are gone, the notes carry one extra bit: whether the household has children, which
+`household_type` already records.
 
+![Average LDA topic share by presenting reason, on masked notes.](figures/q3_topics_by_reason.png){#fig-topics width=85%}
+
+### Prediction as a leakage test {#sec-r-ml}
+
+| Features | Model | Accuracy | F1 (weighted) |
+|:---|:---|---:|---:|
+| Structured only | Logistic regression | 12.3% | 0.104 |
+| Structured only | Random forest | 16.3% | 0.130 |
+| Raw note | Logistic regression | **100.0%** | 1.000 |
+| Raw note | Naive Bayes | **99.8%** | 0.998 |
+| Masked note | Logistic regression | 20.0% | 0.194 |
+| Masked note | Naive Bayes | 20.1% | 0.149 |
+| Masked note + structured | Logistic regression | 20.1% | 0.198 |
+| *Baseline: chance* | | *10.0%* | |
+| *Baseline: masked-note ceiling* | | *20.0%* | |
+| *Baseline: household-type rule* | | *30.0%* | |
+
+: Test-set accuracy for predicting the presenting reason (22,187 intakes). {#tbl-accuracy}
+
+![Test accuracy by feature set and model; the dashed line is chance.](figures/q4_model_comparison.png){#fig-accuracy width=90%}
+
+- **Raw notes reach 100%.** This is leakage, not skill: the label is written in the input.
+- **Masked notes reach 20%, exactly the ceiling.** If the only signal left is "children mentioned or
+  not", the best strategy is to pick the right group and guess within it: 1 in 2 for the two family
+  reasons, 1 in 8 for the other eight, so 0.2 × 1/2 + 0.8 × 1/8 = 20%. @fig-confusion shows exactly
+  that: the family pair splits 44/56 between themselves, and the other eight reasons are mixed almost
+  evenly.
+- **Structured fields reach 12 to 16%**, barely above chance. Employment status, income status and
+  client goal each allow at best a 10.3% rule. The random forest's small edge comes from age
+  (importance 0.665), because families with children are aged 23 to 48 (mean 35.5) while the other
+  groups span 18 to 70.
+- **Adding structured fields to the masked notes changes nothing** (20.1%).
+
+![Confusion matrix (row %) of masked-note logistic regression.](figures/q4_confusion_masked.png){#fig-confusion width=80%}
+
+Tuning does not move these numbers (@tbl-cv). The whole logistic-regression grid sits between 19.7%
+and 20.1% in cross-validation; the best random forest improves from 16.3% to 17.7%, still far below
+the 30% household-type rule. The limit is the data, not the settings.
+
+| Model | Best parameters | CV accuracy | Test accuracy | Test F1 |
+|:---|:---|---:|---:|---:|
+| Masked note, logistic regression | regParam 0.001, elasticNet 0 | 20.1% | 20.2% | 0.178 |
+| Structured only, random forest | 100 trees, depth 10 | 16.9% | 17.7% | 0.147 |
+
+: Three-fold cross-validated tuning. {#tbl-cv}
+
+![MLflow tracking UI: each feature set and model is one run with its parameters, metrics and figures.](figures/mlflow_runs.png){#fig-mlflow width=95%}
+
+## Engineering with Spark {#sec-spark}
+
+### Problems I hit and how I fixed them
+
+| Problem | Cause | Fix | Type of fix |
+|:---|:---|:---|:---|
+| Reading the CSV used 1 of 6 cores (46.6 s) | Notes contain line breaks, so `multiLine=true` makes the file unsplittable | Split records on `"\nSYN-"` and parse with `from_csv`: 31 partitions, 23.6 s | Data layout |
+| Run 1 crashed writing Parquet: "no local directory with free space", "Cannot run program" | The 7.6 GiB master was also running a worker, the driver, an executor and VS Code; Hadoop's disk check could not start a process for lack of memory and read it as 0 bytes free (the disk had 82 GB free) | Stop the worker on the master; run executors only on the two workers | Cluster setup |
+| Full-file EDA ran out of memory on the main instance | The photo column (94% of bytes) on a 2-vCPU, 7.6 GiB machine | Develop the EDA on a 1% sample with `DRIVER_MEM=5g`; take all full-file counts from the cluster job | Scale |
+| A second copy of run 2 hung | The job was submitted twice by mistake, and the copy waited for cores | Killed from the master UI; only the completed run is reported | Operations |
+| Logs could not be searched | Spark's console progress bar wrote control characters into the log | Turned off the console progress bar (`showConsoleProgress`); searched with `grep -a` | Spark setting |
+| PySpark failed to start on Python 3.12 | `distutils` was removed from the standard library | `pip install setuptools` | Environment |
+| Masking code failed on Spark 3.5 | `instr()` does not accept a column as its second argument there | Rewrote the expression with `F.expr` | Code |
+| MLflow warned that the file store is deprecated | Default `./mlruns` backend | SQLite backend, `sqlite:///mlflow.db` | Tooling |
+| LDA topics were dominated by the eight needs | Each need phrase sits in about 50% of notes, exactly at the `maxDF = 0.5` cut-off | Lowered `maxDF` to 0.35 and masked the needs | Model design |
+
+: Spark problems, their causes and fixes. {#tbl-problems}
+
+### Scaling
+
+| Step | Rows | Cores | Seconds |
+|:---|---:|---:|---:|
+| Count rows, `multiLine` read (run 1) | 111,000 | 6 (1 used) | 46.6 |
+| Count rows, splittable read (run 1) | 111,000 | 6 | 23.6 |
+| Count rows, splittable read (run 2) | 111,000 | 4 | 39.5 |
+| Parse, clean, cache; photos dropped | 111,000 | 4 | 75.5 |
+| Write Parquet, year/month partitions | 111,000 | 4 | 10.9 |
+| Aggregation on raw CSV | 111,000 | 4 | 70.95 |
+| Same aggregation on Parquet | 111,000 | 4 | 1.11 |
+| One month on Parquet (partition pruning) | one month | 4 | 0.33 |
+| Build and write star schema (5 tables) | 111,000 | 4 | 18.9 |
+| **Whole cluster job, run 2** | 111,000 | 4 | **312** |
+| Spark NLP cleaning of all notes | 111,000 | 2 | 1,109.6 |
+| Fit one classifier | 88,813 | 2 | 19 to 62 |
+| Cross-validated tuning (LR / RF) | 88,813 | 2 | 461 / 689 |
+| Fit LDA | sample of notes | 2 | 14.0 |
+
+: Runtimes. The cluster job ran on two `t3.large` workers; NLP and ML ran on the 2-vCPU main instance. {#tbl-runtimes}
+
+![Spark master UI after the cluster runs: two live workers and the completed `nyc-shelters-cluster-etl` applications. The 4-core application (5.3 min) is run 2; the killed one is the duplicate submission.](figures/spark_master_ui_runs.png){#fig-cluster width=95%}
+
+Three things stand out. Splitting the read gave 2.0× on 6 cores, not 6×: once the file is split, each
+partition still has to be downloaded from S3 and parsed, so throughput and parsing, not cores, become
+the limit. The real gain comes from writing Parquet once. Without photos all 111,000 intakes take
+22.6 MiB in 10 files, 171 times smaller than the CSV, because columnar storage compresses the
+templated notes very well [@zaharia2016spark]. And the slowest step of the whole project was not on the
+cluster: cleaning 111,000 notes with Spark NLP took 18.5 minutes on two cores, so text processing is
+the next workload that would justify moving to the workers. The two workers ran for about 1.5 hours
+each at roughly $0.08 an hour, so the cluster cost about $0.25.
+
+## Discussion and limitations {#sec-discussion}
+
+The engineering half of the project behaved as the course predicts: a change of data layout halved the
+read, dropping an unused column removed 94% of the bytes, and partitioned columnar storage turned a
+minute-long scan into a one-second query. The analytical half produced a negative but useful result.
+A text model that looks perfect was only reading the label back; masking the copied phrases and
+comparing with explicit baselines turned 100% into an honest 20% that can be explained exactly.
+
+Several changes from the proposal follow from the data. Q4 predicts the presenting reason instead of
+referral completion, because `referral_status` never varies. The fact table is `fact_intake` rather
+than `fact_contact`, and there is no program dimension, because every row is an Initial Intake with one
+program. The notes were represented with a stemmer and TF-IDF rather than sentence embeddings, because
+templated text would make embeddings slower without adding signal. Gradient-boosted trees were dropped
+because MLlib's GBT classifier handles only two classes. Need co-occurrence was profiled rather than
+modelled, since every intake has exactly four near-uniform needs.
+
+The results have clear limits:
+
+- **Synthetic, balanced data.** Every percentage describes the generator, not New York City. None of
+  the results should be read as facts about homelessness.
+- **Sample-based distributions.** Age, days of instability and note length come from the 1% sample;
+  counts, balance, dependencies and quality checks are full-file.
+- **Photos were not analysed.** About 94% of the bytes were dropped unused.
+- **No fairness audit.** Household type is fixed by the label, so comparing error rates by household
+  is not meaningful here; the confusion matrix only shows that family intakes separate from the rest.
+- **Masking is a list.** The 46 phrases came from reading the templates. A missed phrase would leak a
+  little signal; the masked accuracy landing exactly on its theoretical ceiling suggests nothing
+  important was missed.
+- **Cost** is estimated from instance hours, not taken from a bill.
+
+The records are synthetic, no photo or name was used as a feature, and client names were removed from
+the text before modelling. With real data, notes and photos would be highly sensitive, and a model
+that predicts why someone became homeless should never be used to make decisions about individuals.
+
+## Recommendations for a shelter agency {#sec-recommendations}
+
+1. **Record outcomes, not only intakes.** Without follow-ups and confirmed referrals, no question about
+   what works can be answered. Every referral should end in a recorded status.
+2. **Let the note say what the dropdowns cannot.** A note that re-types the dropdown values adds
+   storage and reading time but no information. Templates should prompt for context the fields miss.
+3. **Keep heavy media out of the analytical path.** Photos made up 94% of this log. Store them
+   separately and keep an ID in the table, so analysis reads megabytes, not gigabytes.
+4. **Convert once to a partitioned, columnar store.** One five-minute, $0.25 job made every later
+   query 64 times faster; reporting should run on Parquet or a warehouse, never on the raw export.
+5. **Audit any model for leakage before trusting it.** Mask fields that are copied into the inputs, and
+   compare against chance, simple rules and a calculated ceiling, as in @sec-r-ml. A model that looks
+   perfect is more likely to be reading the answer than learning it.
+
+## Conclusion {#sec-conclusion}
+
+A 3.78 GiB transactional log in S3 became a 22.6 MiB partitioned Parquet store and star schema in one
+five-minute Spark cluster job, with queries 64 times faster (Q1). The full file turned out to be a
+clean, perfectly balanced generated design with no outcomes, in which the presenting reason writes much
+of the record (Q2). Once the copied phrases are removed, the notes say only whether children are
+present (Q3), and MLlib models tracked in MLflow measure that leakage exactly: 100% on raw notes, 20%
+after masking, the level the remaining information allows (Q4). The notes re-render the dropdowns.
+
+## Reproducibility {.unnumbered}
+
+All code, outputs and the source of this report are in the
+[GitHub repository](https://github.com/dx64-maker/6000-Final-Project). Workers are configured with
+`code/worker_setup.sh`, and `code/run_cluster.sh` submits `code/spark_cluster_etl.py`, which writes the
+Parquet and star schema and saves its timings and counts to `outputs/cluster_out/`.
+`code/run_eda.sh sample` runs the EDA (`outputs/eda_out/`); `code/run_nlp_ml.sh` runs
+`code/nlp_ml_pipeline.py` for Q3 and Q4 (`outputs/nlp_ml_out/`), and `code/cv_tuning.py` runs the
+cross-validation. MLflow runs are viewed with `mlflow ui --backend-store-uri sqlite:///mlflow.db`. The
+cluster used Spark 4.3.0 with `hadoop-aws` 3.5.0; the main instance used PySpark 3.5.3, Spark NLP
+5.5.3 and MLflow; every split, sample and model uses seed 6000. This report is a Quarto manuscript in
+`report/`, published with `quarto publish gh-pages`.
+
+::: {.content-visible when-format="html"}
 ## References {.unnumbered}
 
 ::: {#refs}
+:::
 :::
